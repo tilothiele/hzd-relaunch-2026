@@ -4,9 +4,12 @@ import Image from 'next/image'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/hooks/use-auth'
+import { useOnlineStatus } from '@/hooks/use-online-status'
 import { sanitizeCallbackUrl } from '@/lib/auth-login'
 
 export function LoginForm() {
+	const { isOnline } = useOnlineStatus()
+	const isOffline = !isOnline
 	const router = useRouter()
 	const searchParams = useSearchParams()
 	const {
@@ -75,6 +78,16 @@ export function LoginForm() {
 						HZD-App · Strapi
 					</p>
 				</div>
+
+				{isOffline && (
+					<div
+						role="status"
+						className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-center text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+					>
+						Offline-Modus – die Anmeldung erfolgt gegen die lokal
+						gespeicherten Benutzerdaten.
+					</div>
+				)}
 
 				{visibleError && (
 					<div

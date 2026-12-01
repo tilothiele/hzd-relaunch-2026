@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { KoerungVeranstaltung } from '@/types/koerung-veranstaltung';
 import type { Wurfabnahme, WurfabnahmeFormData } from '@/types/wurfabnahme-form';
+import type { LocalAuthSession, LocalAuthUser } from '@/types/local-auth';
 
 interface WurfabnahmeDraft {
     id: string;
@@ -59,6 +60,14 @@ const db = new Dexie('HzdDatabase') as Dexie & {
     >;
     wurfabnahmeDraft: EntityTable<
         WurfabnahmeDraft,
+        'id'
+    >;
+    localAuthUsers: EntityTable<
+        LocalAuthUser,
+        'id'
+    >;
+    localAuthSession: EntityTable<
+        LocalAuthSession,
         'id'
     >;
 };
@@ -120,6 +129,16 @@ db.version(6).stores({
     koerungVeranstaltungen: 'id, updatedAt, datum, name',
     breeders: 'documentId, kennelName, name, email',
     wurfabnahmeDraft: 'id, recordId, updatedAt',
+})
+
+db.version(7).stores({
+    dogs: 'documentId, fullkennelname, microchipNo, cStudBookNumber',
+    wurfabnahmen: 'id, updatedAt, zwingername, datum',
+    koerungVeranstaltungen: 'id, updatedAt, datum, name',
+    breeders: 'documentId, kennelName, name, email',
+    wurfabnahmeDraft: 'id, recordId, updatedAt',
+    localAuthUsers: 'id, updatedAt',
+    localAuthSession: 'id',
 })
 
 export type { Dog, Breeder };

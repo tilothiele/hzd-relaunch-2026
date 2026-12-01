@@ -14,6 +14,7 @@
     "@prisma/client": "^6.19.3",
     "altcha": "3.3.0",
     "altcha-lib": "2.6.0",
+    "bcryptjs": "^3.0.3",
     "dexie": "^4.4.6",
     "dexie-react-hooks": "^4.4.0",
     "docxtemplater": "^3.71.1",
