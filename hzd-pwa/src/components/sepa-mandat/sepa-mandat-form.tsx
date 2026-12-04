@@ -734,9 +734,10 @@ export default function SepaMandatForm() {
                     stehen (Kopfzeile, Tabelle, Fußzeile).
                   </li>
                   <li>
-                    Headline, Name, Street, ZipCity, Phone, Email1 und Email2
-                    kommen einzeln aus dem Kontakt der Finanzverwaltung in den
-                    HZD Settings und hängen an der gewählten Regionalgruppe.
+                    Headline, Name, Street, ZipCity, Phone und Email1 kommen
+                    einzeln aus dem Kontakt der Finanzverwaltung in den HZD
+                    Settings und hängen an der gewählten Regionalgruppe. Ausgewiesen
+                    wird dabei nur die erste E-Mail-Adresse (Email2 bleibt leer).
                   </li>
                 </ul>
               </div>

@@ -71,7 +71,6 @@ export async function buildSepaMandatModel(
   let zipCity = '';
   let phone = '';
   let email1 = '';
-  let email2 = '';
   try {
     const contact = await getFinanzverwaltungContact(data.regionalgruppe);
     headline = contact?.headline ?? '';
@@ -80,7 +79,8 @@ export async function buildSepaMandatModel(
     zipCity = contact?.zipCity ?? '';
     phone = contact?.phone ?? '';
     email1 = contact?.email1 ?? '';
-    email2 = contact?.email2 ?? '';
+    // Nur die erste E-Mail-Adresse der Finanzverwaltung wird ausgewiesen
+    // (zweite Adresse bewusst nicht gesetzt).
   } catch (error) {
     console.error('Fehler beim Laden der Finanzverwaltung-Adresse:', error);
   }
@@ -108,7 +108,7 @@ export async function buildSepaMandatModel(
     ZipCity: zipCity,
     Phone: phone,
     Email1: email1,
-    Email2: email2,
+    Email2: '',
     glaeubiger_info: glaeubigerId
       ? `Gläubiger-Identifikationsnummer: ${glaeubigerId}. Mandatsreferenz ist die Mitgliedsnummer.`
       : 'Mandatsreferenz ist die Mitgliedsnummer.',
