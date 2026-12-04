@@ -119,4 +119,36 @@ export default [
       policies: [],
     },
   },
+  {
+    method: "POST",
+    path: "/txt-export",
+    handler: "txt-export.start",
+    config: {
+      policies: [],
+    },
+  },
+  {
+    method: "POST",
+    path: "/txt-export/abort",
+    handler: "txt-export.abort",
+    config: {
+      policies: [],
+    },
+  },
+  {
+    method: "GET",
+    path: "/txt-export/status",
+    handler: "txt-export.status",
+    config: {
+      policies: [],
+    },
+  },
+  {
+    method: "GET",
+    path: "/txt-export/download",
+    handler: "txt-export.download",
+    config: {
+      policies: [],
+    },
+  },
 ];

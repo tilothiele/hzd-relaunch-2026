@@ -80,5 +80,18 @@
   "hzd-plugin.searchIndex.success": "The full reindex is complete.",
   "hzd-plugin.searchIndex.error": "The full reindex could not be started.",
   "hzd-plugin.searchIndex.disabled": "Meilisearch is not configured.",
-  "hzd-plugin.searchIndex.result": "Last run {time}: {indexed} documents indexed, {removed} removed."
+  "hzd-plugin.searchIndex.result": "Last run {time}: {indexed} documents indexed, {removed} removed.",
+  "hzd-plugin.txtExport.title": "TXT Export",
+  "hzd-plugin.txtExport.description": "Creates a ZIP file containing the CSV files users, dogs and breeders. Rows are ordered by documentId; relations show the display name of the referenced object.",
+  "hzd-plugin.txtExport.button": "Start TXT Export",
+  "hzd-plugin.txtExport.abort": "Cancel",
+  "hzd-plugin.txtExport.abortError": "The export could not be cancelled.",
+  "hzd-plugin.txtExport.download": "Download ZIP",
+  "hzd-plugin.txtExport.downloadError": "The ZIP file could not be downloaded.",
+  "hzd-plugin.txtExport.success": "The TXT export was created: {users} users, {dogs} dogs, {breeders} breeders.",
+  "hzd-plugin.txtExport.error": "The TXT export could not be created.",
+  "hzd-plugin.txtExport.stepUsers": "Users",
+  "hzd-plugin.txtExport.stepDogs": "Dogs",
+  "hzd-plugin.txtExport.stepBreeders": "Breeders",
+  "hzd-plugin.txtExport.finished": "Finished in {duration} ms ({file})"
 }

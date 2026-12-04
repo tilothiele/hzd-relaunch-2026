@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
-	getFinanverwaltungContact,
-	FinanverwaltungContact,
-} from '@/lib/server/finanverwaltung'
+	getFinanzverwaltungContact,
+	FinanzverwaltungContact,
+} from '@/lib/server/finanzverwaltung'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
 
-interface FinanverwaltungResponse {
+interface FinanzverwaltungResponse {
 	region: string | null
-	contact: FinanverwaltungContact | null
+	contact: FinanzverwaltungContact | null
 }
 
 export async function GET(request: NextRequest) {
@@ -21,8 +21,8 @@ export async function GET(request: NextRequest) {
 	}
 
 	try {
-		const contact = await getFinanverwaltungContact(region)
-		return NextResponse.json({ region, contact } satisfies FinanverwaltungResponse)
+		const contact = await getFinanzverwaltungContact(region)
+		return NextResponse.json({ region, contact } satisfies FinanzverwaltungResponse)
 	} catch (error) {
 		console.error('Fehler beim Laden der Finanzverwaltung:', error)
 		return NextResponse.json(

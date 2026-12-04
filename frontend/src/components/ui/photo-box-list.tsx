@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faImages, faCircleNotch, faUser, faDog, faCalendarAlt, faChevronRight, faArrowLeft, faFolderOpen, faTimes, faEdit, faSave, faBan, faCommentAlt, faTrash } from '@fortawesome/free-solid-svg-icons'
+import { faImages, faCircleNotch, faUser, faDog, faCalendarAlt, faChevronRight, faArrowLeft, faFolderOpen, faTimes, faEdit, faSave, faBan, faCommentAlt, faDownload, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { fetchMyPhotoboxCollections, updateEntity, deleteEntity } from '@/lib/strapi/api'
 import { useAuth } from '@/hooks/use-auth'
 import type { PhotoboxImageCollection } from '@/types'
@@ -26,6 +26,7 @@ export function PhotoBoxList({ maxCollections = 5, strapiBaseUrl }: PhotoBoxList
     const [editDogs, setEditDogs] = useState('')
     const [editMessage, setEditMessage] = useState('')
     const [isSaving, setIsSaving] = useState(false)
+    const [downloadingId, setDownloadingId] = useState<string | null>(null)
 
     const loadCollections = async () => {
         if (!user?.documentId || !authState.token) return
@@ -124,6 +125,84 @@ export function PhotoBoxList({ maxCollections = 5, strapiBaseUrl }: PhotoBoxList
         } catch (error) {
             console.error('Error deleting image:', error)
             alert(error instanceof Error ? error.message : 'Fehler beim Löschen des Fotos.')
+        }
+    }
+
+    const lastPathSegment = (value: string) => value.split('/').filter(Boolean).pop() || ''
+
+    const safeDecode = (value: string) => {
+        try {
+            return decodeURIComponent(value)
+        } catch {
+            return value
+        }
+    }
+
+    const fileNameFromUrl = (url: string) => {
+        try {
+            return lastPathSegment(new URL(url, window.location.origin).pathname)
+        } catch {
+            return lastPathSegment(url)
+        }
+    }
+
+    const downloadBlob = async (url: string, fileName: string) => {
+        const response = await fetch(url)
+        if (!response.ok) {
+            throw new Error(`Download fehlgeschlagen (${response.status})`)
+        }
+        const blob = await response.blob()
+        const objectUrl = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.setAttribute('href', objectUrl)
+        link.setAttribute('download', fileName)
+        link.style.visibility = 'hidden'
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        URL.revokeObjectURL(objectUrl)
+    }
+
+    const handleDownloadImage = async (img: any) => {
+        // Original ist die Rohdatei im PhotoBox-WebDAV (S3Path);
+        // das Strapi-Medium dient nur als Fallback.
+        const sources: { url: string; fileName: string }[] = []
+        if (img.S3Path) {
+            sources.push({
+                url: `/api/photobox/image?path=${encodeURIComponent(img.S3Path)}`,
+                fileName: safeDecode(lastPathSegment(img.S3Path)),
+            })
+        }
+        const strapiOriginalUrl = img.Thumbnail ? getImageUrl(img, true) : null
+        if (strapiOriginalUrl) {
+            sources.push({
+                url: strapiOriginalUrl,
+                fileName: safeDecode(fileNameFromUrl(strapiOriginalUrl)),
+            })
+        }
+
+        if (sources.length === 0) {
+            alert('Kein Originalbild zum Herunterladen gefunden.')
+            return
+        }
+
+        setDownloadingId(img.documentId)
+        try {
+            let lastError: unknown = null
+            for (const source of sources) {
+                try {
+                    await downloadBlob(source.url, source.fileName || `${img.documentId}.jpg`)
+                    return
+                } catch (error) {
+                    lastError = error
+                }
+            }
+            throw lastError
+        } catch (error) {
+            console.error('Error downloading image:', error)
+            alert('Das Originalbild konnte nicht heruntergeladen werden.')
+        } finally {
+            setDownloadingId(null)
         }
     }
 
@@ -256,6 +335,18 @@ export function PhotoBoxList({ maxCollections = 5, strapiBaseUrl }: PhotoBoxList
                                                     title="Bearbeiten"
                                                 >
                                                     <FontAwesomeIcon icon={faEdit} size="xs" />
+                                                </button>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); handleDownloadImage(img); }}
+                                                    disabled={downloadingId === img.documentId}
+                                                    className="w-8 h-8 rounded-full bg-white/90 backdrop-blur shadow-sm flex items-center justify-center text-gray-400 hover:text-[#4560AA] transition-all disabled:opacity-60"
+                                                    title="Original herunterladen"
+                                                >
+                                                    {downloadingId === img.documentId ? (
+                                                        <FontAwesomeIcon icon={faCircleNotch} size="xs" className="animate-spin" />
+                                                    ) : (
+                                                        <FontAwesomeIcon icon={faDownload} size="xs" />
+                                                    )}
                                                 </button>
                                                 <button
                                                     onClick={(e) => { e.stopPropagation(); handleDeleteImage(img.documentId); }}

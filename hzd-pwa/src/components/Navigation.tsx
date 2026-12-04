@@ -23,6 +23,13 @@ const sonderleiterItems: NavLink[] = [
     },
 ];
 
+const interneFormularItems: NavLink[] = [
+    {
+        name: "HD-Beurteilung",
+        href: "/hd-beurteilung",
+    },
+];
+
 const memberItems: NavLink[] = [
     { name: "Körung", href: "/koerungen" },
     { name: "Zucht", href: "/wurfabnahmen" },
@@ -168,7 +175,10 @@ export default function Navigation() {
                                 aria-haspopup="menu"
                                 onClick={() => toggleMenu("intern")}
                                 className={desktopTriggerClass(
-                                    isAnyActive(sonderleiterItems),
+                                    isAnyActive([
+                                        ...sonderleiterItems,
+                                        ...interneFormularItems,
+                                    ]),
                                 )}
                             >
                                 Interne Formulare
@@ -207,6 +217,19 @@ export default function Navigation() {
                                             Sonderleiter
                                         </span>
                                     )}
+
+                                    {/* HD-Beurteilung – ganz unten im Menü */}
+                                    {interneFormularItems.map((item) => (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            role="menuitem"
+                                            className={menuLinkClass(isActive(item.href))}
+                                            onClick={closeMenus}
+                                        >
+                                            {item.name}
+                                        </Link>
+                                    ))}
                                 </div>
                             )}
                         </div>
@@ -351,6 +374,18 @@ export default function Navigation() {
                                 </span>
                             )
                         )}
+
+                        {/* HD-Beurteilung – ganz unten im Menü */}
+                        {showMemberItems && interneFormularItems.map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className={mobileLinkClass(isActive(item.href))}
+                                onClick={closeMenus}
+                            >
+                                {item.name}
+                            </Link>
+                        ))}
 
                         {showMemberItems && memberItems.map((item) => (
                             <Link

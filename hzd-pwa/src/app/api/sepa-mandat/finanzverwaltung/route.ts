@@ -1,21 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
-	getFinanverwaltungContact,
+	getFinanzverwaltungContact,
 	finanContactAddressLines,
-	FinanverwaltungContact,
-} from '@/lib/server/finanverwaltung'
+	FinanzverwaltungContact,
+} from '@/lib/server/finanzverwaltung'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
 
-interface SepaFinanverwaltungResponse {
+interface SepaFinanzverwaltungResponse {
 	region: string | null
-	contact: FinanverwaltungContact | null
+	contact: FinanzverwaltungContact | null
 	adresszeilen: string[]
 }
 
 /**
- * GET /api/sepa-mandat/finanverwaltung?region=Nord
+ * GET /api/sepa-mandat/finanzverwaltung?region=Nord
  * Liefert die zuständige Finanzverwaltung (HZD Settings) inkl. Adresszeilen
  * für das Webformular /sepa-lastschriftmandat.
  */
@@ -31,12 +31,12 @@ export async function GET(request: NextRequest) {
 	}
 
 	try {
-		const contact = await getFinanverwaltungContact(region)
+		const contact = await getFinanzverwaltungContact(region)
 		return NextResponse.json({
 			region,
 			contact,
 			adresszeilen: finanContactAddressLines(contact),
-		} satisfies SepaFinanverwaltungResponse)
+		} satisfies SepaFinanzverwaltungResponse)
 	} catch (error) {
 		console.error('Fehler beim Laden der Finanzverwaltung:', error)
 		return NextResponse.json(

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getGlaeubigerId } from '@/lib/server/finanverwaltung'
+import { getGlaeubigerId } from '@/lib/server/finanzverwaltung'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'

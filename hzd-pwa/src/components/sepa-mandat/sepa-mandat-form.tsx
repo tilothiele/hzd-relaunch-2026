@@ -10,7 +10,7 @@ import {
   type SepaMandatErrorKey,
 } from '@/lib/sepa-mandat-validation'
 import { useAuth } from '@/hooks/use-auth'
-import type { FinanverwaltungContact } from '@/lib/server/finanverwaltung'
+import type { FinanzverwaltungContact } from '@/lib/server/finanzverwaltung'
 import { isTik } from '@/lib/user-groups'
 import type { SepaMandatFormData, SepaMandatPerson } from '@/types/sepa-mandat-form'
 
@@ -18,7 +18,7 @@ import type { SepaMandatFormData, SepaMandatPerson } from '@/types/sepa-mandat-f
 type FinanStatus = 'idle' | 'loading' | 'ok' | 'empty'
 
 const FINAN_VORSCHAU: Array<{
-  key: 'headline' | 'name' | 'street' | 'zipCity' | 'phone' | 'email1' | 'email2'
+  key: 'headline' | 'name' | 'street' | 'zipCity' | 'phone' | 'email1'
   label: string
 }> = [
   { key: 'headline', label: 'Headline' },
@@ -27,7 +27,6 @@ const FINAN_VORSCHAU: Array<{
   { key: 'zipCity', label: 'ZipCity' },
   { key: 'phone', label: 'Phone' },
   { key: 'email1', label: 'Email1' },
-  { key: 'email2', label: 'Email2' },
 ]
 
 const leerePerson: SepaMandatPerson = {
@@ -91,8 +90,7 @@ const VORLAGE_PLATZHALTER: Array<{
   { pl: 'Street', wert: 'Straße der zuständigen Finanzverwaltung' },
   { pl: 'ZipCity', wert: 'PLZ und Ort der zuständigen Finanzverwaltung' },
   { pl: 'Phone', wert: 'Telefon der zuständigen Finanzverwaltung' },
-  { pl: 'Email1', wert: 'Erste E-Mail der zuständigen Finanzverwaltung' },
-  { pl: 'Email2', wert: 'Zweite E-Mail der zuständigen Finanzverwaltung' },
+  { pl: 'Email1', wert: 'E-Mail der zuständigen Finanzverwaltung' },
   {
     pl: 'glaeubiger_info',
     wert: 'Gläubiger-Identifikationsnummer und Mandatsreferenz',
@@ -154,7 +152,7 @@ export default function SepaMandatForm() {
   const [errors, setErrors] = useState<SepaMandatErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [toast, setToast] = useState<{ message: string; type: 'error' | 'success' } | null>(null)
-  const [finanContact, setFinanContact] = useState<FinanverwaltungContact | null>(null)
+  const [finanContact, setFinanContact] = useState<FinanzverwaltungContact | null>(null)
   const [finanStatus, setFinanStatus] = useState<FinanStatus>('idle')
   // Gläubiger-Identifikationsnummer (Strapi > HZD Settings); null = noch nicht geladen
   const [glaeubigerId, setGlaeubigerId] = useState<string | null>(null)
@@ -201,11 +199,11 @@ export default function SepaMandatForm() {
     }
     let cancelled = false
     setFinanStatus('loading')
-    fetch(`/api/sepa-mandat/finanverwaltung?region=${encodeURIComponent(region)}`)
+    fetch(`/api/sepa-mandat/finanzverwaltung?region=${encodeURIComponent(region)}`)
       .then((response) => (response.ok ? response.json() : null))
       .then((payload) => {
         if (cancelled) return
-        const contact = payload?.contact as FinanverwaltungContact | null | undefined
+        const contact = payload?.contact as FinanzverwaltungContact | null | undefined
         const hatInhalt = Boolean(
           contact &&
             FINAN_VORSCHAU.some(({ key }) => {

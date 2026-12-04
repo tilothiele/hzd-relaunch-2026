@@ -4,8 +4,8 @@ import PizZip from 'pizzip';
 
 const tpl = fs.readFileSync('src/templates/sepa-mandat-032.docx');
 const model = {
-  finanverwaltung_adresse: 'Finanzverwalterin Nord\nAnja Dannenberg',
-  finanverwaltung_mail: 'finanzen.nord@hovawarte.com, RG.nord@hovawarte.com',
+  finanzverwaltung_adresse: 'Finanzverwalterin Nord\nAnja Dannenberg',
+  finanzverwaltung_mail: 'finanzen.nord@hovawarte.com, RG.nord@hovawarte.com',
   glaeubiger_info: 'Gläubiger-Identifikationsnummer: DE79 ZZZZ 1111 2222 33. Mandatsreferenz ist die Mitgliedsnummer.',
   mitglied_vorname: 'Max', mitglied_name: 'Hovawart', mitglied_strasse: 'Bachweg 3', mitglied_plz: '21035', mitglied_ort: 'Hamburg',
   kontoinhaber_vorname: 'Max', kontoinhaber_name: 'Hovawart', kontoinhaber_strasse: 'Bachweg 3', kontoinhaber_plz: '21035', kontoinhaber_ort: 'Hamburg',

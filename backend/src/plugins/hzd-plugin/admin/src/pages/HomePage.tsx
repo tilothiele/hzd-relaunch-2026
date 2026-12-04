@@ -7,6 +7,7 @@ import { getTranslation } from '../utils/getTranslation';
 import { ChromosoftImportPanel } from './ChromosoftImportPanel';
 import { LitterReminderPanel } from './LitterReminderPanel';
 import { SearchIndexPanel } from './SearchIndexPanel';
+import { TxtExportPanel } from './TxtExportPanel';
 
 function escapeHtml(value: string) {
   return value
@@ -238,6 +239,8 @@ const HomePage = () => {
           <LitterReminderPanel />
 
           <SearchIndexPanel />
+
+          <TxtExportPanel />
         </Flex>
       </Box>
     </Main>

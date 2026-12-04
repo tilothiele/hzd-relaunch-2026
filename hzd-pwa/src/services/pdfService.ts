@@ -4,7 +4,7 @@ import path from 'path';
 import { FormData } from '../types/formData';
 import { serverLog } from '../lib/server-only';
 import { HZD_LOGO_ASPECT } from '../lib/hzd-logo';
-import { getFinanverwaltungContact, FinanverwaltungContact } from '../lib/server/finanverwaltung';
+import { getFinanzverwaltungContact, FinanzverwaltungContact } from '../lib/server/finanzverwaltung';
 import {
   MEMBERSHIP_TYPE_HZD_VOLLMITGLIED,
   MEMBERSHIP_TYPE_OG_MITGLIED,
@@ -29,9 +29,9 @@ class PdfService {
       serverLog(`PDF-Generierung gestartet für: ${formData.email}`);
 
       // Zuständige Finanzverwaltung für die gewählte Regionalgruppe aus Strapi laden
-      let finanContact: FinanverwaltungContact | null = null;
+      let finanContact: FinanzverwaltungContact | null = null;
       try {
-        finanContact = await getFinanverwaltungContact(formData.regionalgruppe);
+        finanContact = await getFinanzverwaltungContact(formData.regionalgruppe);
       } catch (error) {
         console.error('Fehler beim Laden der Finanzverwaltung-Adresse:', error);
       }

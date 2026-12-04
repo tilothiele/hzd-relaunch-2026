@@ -9,6 +9,7 @@ import userImport from './user-import';
 import litterReminder from './litter-reminder';
 import importStrapiDaten from './import-strapi-daten';
 import searchIndex from './search-index';
+import txtExport from './txt-export';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const controllers: Record<string, any> = {
@@ -23,6 +24,7 @@ const controllers: Record<string, any> = {
   'litter-reminder': litterReminder,
   'import-strapi-daten': importStrapiDaten,
   'search-index': searchIndex,
+  'txt-export': txtExport,
 }
 
 export default controllers

@@ -1971,6 +1971,9 @@ export interface ApiPwaSettingPwaSetting extends Struct.SingleTypeSchema {
     VorlageAusschreibungKoerung: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios'
     >;
+    VorlageHdBeurteilung: Schema.Attribute.Media<
+      'images' | 'files' | 'videos' | 'audios'
+    >;
     VorlageSepaLastschriftmandat: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios'
     >;

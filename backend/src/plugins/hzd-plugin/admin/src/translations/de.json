@@ -80,5 +80,18 @@
   "hzd-plugin.searchIndex.success": "Die Vollindexierung ist abgeschlossen.",
   "hzd-plugin.searchIndex.error": "Die Vollindexierung konnte nicht gestartet werden.",
   "hzd-plugin.searchIndex.disabled": "Meilisearch ist nicht konfiguriert.",
-  "hzd-plugin.searchIndex.result": "Zuletzt am {time}: {indexed} Dokumente indexiert, {removed} entfernt."
+  "hzd-plugin.searchIndex.result": "Zuletzt am {time}: {indexed} Dokumente indexiert, {removed} entfernt.",
+  "hzd-plugin.txtExport.title": "TXT-Export",
+  "hzd-plugin.txtExport.description": "Erstellt eine ZIP-Datei mit den CSV-Dateien Benutzer, Hunde und Züchter. Zeilen werden nach documentId sortiert; Relationen zeigen den Anzeigenamen des referenzierten Objekts.",
+  "hzd-plugin.txtExport.button": "TXT-Export starten",
+  "hzd-plugin.txtExport.abort": "Abbruch",
+  "hzd-plugin.txtExport.abortError": "Der Export konnte nicht abgebrochen werden.",
+  "hzd-plugin.txtExport.download": "ZIP herunterladen",
+  "hzd-plugin.txtExport.downloadError": "Die ZIP-Datei konnte nicht heruntergeladen werden.",
+  "hzd-plugin.txtExport.success": "Der TXT-Export wurde erstellt: {users} Benutzer, {dogs} Hunde, {breeders} Züchter.",
+  "hzd-plugin.txtExport.error": "Der TXT-Export konnte nicht erstellt werden.",
+  "hzd-plugin.txtExport.stepUsers": "Benutzer",
+  "hzd-plugin.txtExport.stepDogs": "Hunde",
+  "hzd-plugin.txtExport.stepBreeders": "Züchter",
+  "hzd-plugin.txtExport.finished": "Fertig in {duration} ms ({file})"
 }

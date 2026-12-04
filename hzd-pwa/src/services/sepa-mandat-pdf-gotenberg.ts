@@ -1,9 +1,9 @@
 import PizZip from 'pizzip';
 import Docxtemplater from 'docxtemplater';
 import {
-  getFinanverwaltungContact,
+  getFinanzverwaltungContact,
   getGlaeubigerId,
-} from '@/lib/server/finanverwaltung';
+} from '@/lib/server/finanzverwaltung';
 import { ladePwaSettingVorlage } from '@/lib/server/koerung-ausschreibung-vorlage';
 import { convertOfficeDocumentToPdf } from '@/lib/gotenberg';
 import { serverLog } from '@/lib/server-only';
@@ -73,7 +73,7 @@ export async function buildSepaMandatModel(
   let email1 = '';
   let email2 = '';
   try {
-    const contact = await getFinanverwaltungContact(data.regionalgruppe);
+    const contact = await getFinanzverwaltungContact(data.regionalgruppe);
     headline = contact?.headline ?? '';
     name = contact?.name ?? '';
     street = contact?.street ?? '';

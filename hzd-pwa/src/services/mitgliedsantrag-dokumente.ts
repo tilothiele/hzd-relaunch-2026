@@ -5,7 +5,7 @@ import {
   buildLocalCommunityHeader,
   buildRegionalUnitHeader,
 } from '@/lib/regional-unit';
-import { getGlaeubigerId } from '@/lib/server/finanverwaltung';
+import { getGlaeubigerId } from '@/lib/server/finanzverwaltung';
 import {
   getLocalCommunity,
   getRegionalUnit,

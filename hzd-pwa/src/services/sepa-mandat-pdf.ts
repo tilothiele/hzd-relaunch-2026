@@ -9,10 +9,10 @@ import {
   rgb,
 } from 'pdf-lib';
 import {
-  getFinanverwaltungContact,
+  getFinanzverwaltungContact,
   finanContactAddressLines,
   getGlaeubigerId,
-} from '../lib/server/finanverwaltung';
+} from '../lib/server/finanzverwaltung';
 import { HZD_LOGO_ASPECT } from '../lib/hzd-logo';
 import { serverLog } from '../lib/server-only';
 import type { SepaMandatFormData, SepaMandatPerson } from '../types/sepa-mandat-form';
@@ -298,7 +298,7 @@ class SepaMandatPdfService {
       let adressZeilen: string[] = [];
       let mailZeilen: string[] = [];
       try {
-        const contact = await getFinanverwaltungContact(data.regionalgruppe);
+        const contact = await getFinanzverwaltungContact(data.regionalgruppe);
         adressZeilen = finanContactAddressLines(contact);
         mailZeilen = contact?.emails ?? [];
       } catch (error) {

@@ -4,7 +4,7 @@ import { REGIONAL_GROUPS, resolveRegionId } from '@/constants/regional-groups'
 /**
  * Kontakt der zuständigen Finanzverwaltung (Strapi > HZD Settings > Contact).
  */
-export interface FinanverwaltungContact {
+export interface FinanzverwaltungContact {
 	headline: string | null
 	name: string | null
 	street: string | null
@@ -20,7 +20,7 @@ export interface HdzSettings {
 	/** Gläubiger-Identifikationsnummer (Attribut Glaeubiger_Identifikationsnummer) */
 	glaeubigerId: string | null
 	/** Finanzverwaltung-Kontakte, indexiert nach Regionalgruppen-ID (Nord/West/Mitte/Sued/Ost/HZD) */
-	finanverwaltung: Record<string, FinanverwaltungContact | null>
+	finanzverwaltung: Record<string, FinanzverwaltungContact | null>
 }
 
 type HdzSettingApiContact = {
@@ -54,7 +54,7 @@ function asString(value: unknown): string | null {
 
 function normalizeContact(
 	contact: HdzSettingApiContact | null | undefined,
-): FinanverwaltungContact | null {
+): FinanzverwaltungContact | null {
 	if (!contact) {
 		return null
 	}
@@ -118,7 +118,7 @@ export async function getHdzSettings(): Promise<HdzSettings> {
 	const data = await fetchHdzSettings()
 	return {
 		glaeubigerId: asString(data.Glaeubiger_Identifikationsnummer),
-		finanverwaltung: Object.fromEntries(
+		finanzverwaltung: Object.fromEntries(
 			REGIONAL_GROUPS.map((group) => [
 				group.id,
 				normalizeContact(asContact(data[`Finanzverwaltung_${group.id}`])),
@@ -140,20 +140,20 @@ export async function getGlaeubigerId(): Promise<string | null> {
  * Lädt den Finanzverwaltung-Kontakt der gegebenen Regionalgruppe aus Strapi.
  * Gibt `null` zurück, wenn keine Regionalgruppe oder kein Kontakt hinterlegt ist.
  */
-export async function getFinanverwaltungContact(
+export async function getFinanzverwaltungContact(
 	region: string | null | undefined,
-): Promise<FinanverwaltungContact | null> {
+): Promise<FinanzverwaltungContact | null> {
 	const regionId = resolveRegionId(region)
 	if (!regionId) {
 		return null
 	}
 	const settings = await getHdzSettings()
-	return settings.finanverwaltung[regionId] ?? null
+	return settings.finanzverwaltung[regionId] ?? null
 }
 
 /** Adresszeilen der Postanschrift (ohne E-Mails) für die gewählte Regionalgruppe. */
 export function finanContactAddressLines(
-	contact: FinanverwaltungContact | null,
+	contact: FinanzverwaltungContact | null,
 ): string[] {
 	if (!contact) return []
 	return [contact.headline, contact.name, contact.street, contact.zipCity].filter(
