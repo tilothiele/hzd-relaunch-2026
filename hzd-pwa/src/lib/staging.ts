@@ -25,6 +25,11 @@ export const PRODUCTION_HIDDEN_ROUTES: string[] = [
 	'/mitgliedsantrag',
 	'/ausschreibung-hzd-koerung',
 	'/hd-beurteilung',
+	"/koerungen",
+    "Zucht",
+    "/hunde",
+    "/zuechter",
+	"/wurfabnahmen"
 ];
 
 export function isStagingEnabled(): boolean {
