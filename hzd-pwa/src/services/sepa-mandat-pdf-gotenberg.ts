@@ -109,9 +109,7 @@ export async function buildSepaMandatModel(
     Phone: phone,
     Email1: email1,
     Email2: '',
-    glaeubiger_info: glaeubigerId
-      ? `Gläubiger-Identifikationsnummer: ${glaeubigerId}. Mandatsreferenz ist die Mitgliedsnummer.`
-      : 'Mandatsreferenz ist die Mitgliedsnummer.',
+    glaeubiger_info: glaeubigerId ? `${glaeubigerId}` : '',
     mitglied_vorname: t(data.mitglied?.vorname),
     mitglied_name: t(data.mitglied?.nachname),
     mitglied_strasse: t(data.mitglied?.strasse),
