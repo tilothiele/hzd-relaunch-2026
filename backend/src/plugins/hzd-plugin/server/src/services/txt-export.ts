@@ -11,7 +11,7 @@
  *    (no createdAt / updatedAt / id / documentId).
  *  - Relations resolve to the display name of the referenced document; multi
  *    relations are a quoted, "; " separated list.
- *  - Rows are always ordered by documentId (ascending).
+ *  - Rows are always ordered by cId (ascending); cId is the first column.
  */
 import type { Core } from '@strapi/strapi'
 import { buildZip, type ZipEntry } from '../utils/zip-builder'
@@ -29,7 +29,7 @@ const DOG_UID = 'plugin::hzd-plugin.dog'
 const BREEDER_UID = 'plugin::hzd-plugin.breeder'
 
 const PAGE_SIZE = 100
-const SORT = ['documentId:asc']
+const SORT = ['cId:asc']
 
 type ExportStep = 'users' | 'dogs' | 'breeders'
 type ExportPhase = 'idle' | ExportStep | 'done' | 'error'
@@ -280,6 +280,7 @@ function componentText(row: Row, field: string, subField: string): string {
 /* -------------------------------------------------------------------------- */
 
 const USER_COLUMNS: ExportColumn[] = [
+	{ header: 'cId', value: (row) => toPlainText(row.cId) },
 	{ header: 'username', value: (row) => toPlainText(row.username) },
 	{ header: 'email', value: (row) => toPlainText(row.email) },
 	{ header: 'confirmed', value: (row) => toBooleanText(row.confirmed) },
@@ -295,7 +296,6 @@ const USER_COLUMNS: ExportColumn[] = [
 	{ header: 'sex', value: (row) => toPlainText(row.sex) },
 	{ header: 'dateOfBirth', value: (row) => toDateString(row.dateOfBirth) },
 	{ header: 'dateOfDeath', value: (row) => toDateString(row.dateOfDeath) },
-	{ header: 'cId', value: (row) => toPlainText(row.cId) },
 	{ header: 'cFlagAccess', value: (row) => toBooleanText(row.cFlagAccess) },
 	{ header: 'memberSince', value: (row) => toDateString(row.memberSince) },
 	{ header: 'cancellationOn', value: (row) => toDateString(row.cancellationOn) },
@@ -312,6 +312,7 @@ const USER_COLUMNS: ExportColumn[] = [
 ]
 
 const DOG_COLUMNS: ExportColumn[] = [
+	{ header: 'cId', value: (row) => toPlainText(row.cId) },
 	{ header: 'givenName', value: (row) => toPlainText(row.givenName) },
 	{ header: 'fullKennelName', value: (row) => toPlainText(row.fullKennelName) },
 	{ header: 'dateOfBirth', value: (row) => toDateString(row.dateOfBirth) },
@@ -322,7 +323,6 @@ const DOG_COLUMNS: ExportColumn[] = [
 	{ header: 'owner', value: (row) => relationCell(userDisplayName(row.owner)) },
 	{ header: 'mother', value: (row) => relationCell(dogDisplayName(row.mother)) },
 	{ header: 'father', value: (row) => relationCell(dogDisplayName(row.father)) },
-	{ header: 'cId', value: (row) => toPlainText(row.cId) },
 	{ header: 'cBreederId', value: (row) => toPlainText(row.cBreederId) },
 	{ header: 'cOwnerId', value: (row) => toPlainText(row.cOwnerId) },
 	{ header: 'Exhibitions', value: (row) => toPlainText(row.Exhibitions) },
@@ -342,8 +342,8 @@ const DOG_COLUMNS: ExportColumn[] = [
 ]
 
 const BREEDER_COLUMNS: ExportColumn[] = [
-	{ header: 'kennelName', value: (row) => toPlainText(row.kennelName) },
 	{ header: 'cId', value: (row) => toPlainText(row.cId) },
+	{ header: 'kennelName', value: (row) => toPlainText(row.kennelName) },
 	{ header: 'isActive', value: (row) => toBooleanText(row.IsActive) },
 	{ header: 'Disable', value: (row) => toBooleanText(row.Disable) },
 	{ header: 'Address.FullName', value: (row) => componentText(row, 'Address', 'FullName') },
