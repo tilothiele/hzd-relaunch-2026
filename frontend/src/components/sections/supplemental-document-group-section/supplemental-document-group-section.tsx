@@ -1,6 +1,7 @@
 import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Chip } from '@mui/material'
 import type { SupplementalDocumentGroupSection, SupplementalDocument, File } from '@/types'
 import { SupplementalDocumentDownloadLink } from './supplemental-document-download-link'
+import { SupplementalDocumentExternalLink } from './supplemental-document-external-link'
 import type { ThemeDefinition } from '@/themes'
 import { SectionContainer } from '@/components/sections/section-container/section-container'
 import { renderStrapiBlocks } from '@/lib/strapi-blocks'
@@ -178,13 +179,14 @@ export function SupplementalDocumentGroupSectionComponent({
 							<TableRow>
 								<TableCell sx={{ fontWeight: 600 }}>ID</TableCell>
 								<TableCell sx={{ fontWeight: 600 }}>Name</TableCell>
-								<TableCell sx={{ fontWeight: 600 }} align='right'>Download</TableCell>
+								<TableCell sx={{ fontWeight: 600 }} align='right'>Aktionen</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
 							{visibleDocuments.flatMap((document) => {
 								const documents = document.DownloadDocument || []
 								const documentId = document.documentId || document.Name || 'unknown'
+								const externalLink = (document.ExternalLink ?? '').trim()
 
 								// Parse Description (kann String oder JSON-Objekt sein)
 								let descriptionHtml = ''
@@ -270,11 +272,21 @@ export function SupplementalDocumentGroupSectionComponent({
 															/>
 														)
 													})
-												) : (
+												) : null}
+												{externalLink ? (
+													<SupplementalDocumentExternalLink
+														href={externalLink}
+														label={document.ExternalLinkName ?? undefined}
+														buttonColor={theme.buttonColor}
+														buttonTextColor={theme.buttonTextColor}
+														buttonHoverColor={theme.buttonHoverColor}
+													/>
+												) : null}
+												{documents.length === 0 && !externalLink ? (
 													<Typography variant='body2' color='text.secondary'>
 														-
 													</Typography>
-												)}
+												) : null}
 											</Box>
 										</TableCell>
 									</TableRow>,

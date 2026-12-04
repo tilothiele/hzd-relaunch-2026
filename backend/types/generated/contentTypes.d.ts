@@ -2101,8 +2101,9 @@ export interface ApiSupplementalDocumentSupplementalDocument
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     Description: Schema.Attribute.Blocks;
-    DownloadDocument: Schema.Attribute.Media<'files', true> &
-      Schema.Attribute.Required;
+    DownloadDocument: Schema.Attribute.Media<'files', true>;
+    ExternalLink: Schema.Attribute.String;
+    ExternalLinkName: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',

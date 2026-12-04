@@ -57,6 +57,8 @@ function normalizeRestDocument(
 		ShortId: (attrs.ShortId as string | null | undefined) ?? null,
 		SortOrd: typeof attrs.SortOrd === 'number' ? attrs.SortOrd : null,
 		DownloadDocument,
+		ExternalLink: (attrs.ExternalLink as string | null | undefined) ?? null,
+		ExternalLinkName: (attrs.ExternalLinkName as string | null | undefined) ?? null,
 		VisibilityStart: (attrs.VisibilityStart as string | null | undefined) ?? null,
 		VisibilityEnd: (attrs.VisibilityEnd as string | null | undefined) ?? null,
 	}

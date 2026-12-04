@@ -28,7 +28,7 @@
     "DownloadDocument": {
       "type": "media",
       "multiple": true,
-      "required": true,
+      "required": false,
       "allowedTypes": [
         "files"
       ]
@@ -44,6 +44,12 @@
       "relation": "manyToMany",
       "target": "api::supplemental-document-group.supplemental-document-group",
       "inversedBy": "supplemental_documents"
+    },
+    "ExternalLink": {
+      "type": "string"
+    },
+    "ExternalLinkName": {
+      "type": "string"
     }
   }
 }

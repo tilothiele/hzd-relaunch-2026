@@ -92,7 +92,10 @@ export interface SupplementalDocument {
 	Description?: string | unknown | null // Blocks field - can be JSON object, JSON string or HTML depending on Strapi version
 	ShortId?: string | null
 	SortOrd?: number | null
+	/** Optionales Download-Dokument – wird i.d.R. alternativ zu ExternalLink genutzt, beide können aber auch parallel gepflegt sein */
 	DownloadDocument?: File[] | null
+	ExternalLink?: string | null
+	ExternalLinkName?: string | null
 	VisibilityStart?: string | null
 	VisibilityEnd?: string | null
 	supplemental_document_groups?: SupplementalDocumentGroup[] | null

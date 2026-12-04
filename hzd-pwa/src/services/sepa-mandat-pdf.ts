@@ -300,7 +300,7 @@ class SepaMandatPdfService {
       try {
         const contact = await getFinanzverwaltungContact(data.regionalgruppe);
         adressZeilen = finanContactAddressLines(contact);
-        mailZeilen = contact?.emails ?? [];
+        mailZeilen = contact?.emails?.length ? [contact.emails[0]] : [];
       } catch (error) {
         console.error('Fehler beim Laden der Finanzverwaltung-Adresse:', error);
       }

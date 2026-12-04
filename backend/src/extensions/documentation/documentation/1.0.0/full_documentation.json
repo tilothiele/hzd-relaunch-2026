@@ -14,7 +14,7 @@
       "name": "Apache 2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "x-generation-date": "2026-12-04T13:08:44.266Z"
+    "x-generation-date": "2026-12-04T19:59:00.477Z"
   },
   "x-strapi-config": {
     "plugins": [
@@ -34041,8 +34041,7 @@
         "properties": {
           "data": {
             "required": [
-              "Name",
-              "DownloadDocument"
+              "Name"
             ],
             "type": "object",
             "properties": {
@@ -34091,6 +34090,12 @@
                   ],
                   "example": "string or id"
                 }
+              },
+              "ExternalLink": {
+                "type": "string"
+              },
+              "ExternalLinkName": {
+                "type": "string"
               }
             }
           }
@@ -34134,8 +34139,7 @@
       "SupplementalDocument": {
         "type": "object",
         "required": [
-          "Name",
-          "DownloadDocument"
+          "Name"
         ],
         "properties": {
           "id": {
@@ -34349,6 +34353,12 @@
             "items": {
               "$ref": "#/components/schemas/SupplementalDocumentGroup"
             }
+          },
+          "ExternalLink": {
+            "type": "string"
+          },
+          "ExternalLinkName": {
+            "type": "string"
           },
           "createdAt": {
             "type": "string",
