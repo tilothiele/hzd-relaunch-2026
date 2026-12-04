@@ -6,7 +6,7 @@
  *   NEXT_PUBLIC_STAGING=true    (Testbetrieb: an)
  *
  * Wenn `true`:
- *   1. Die in STAGING_HIDDEN_ROUTES gelisteten Menüpunkte werden in der
+ *   1. Die in PRODUCTION_HIDDEN_ROUTES gelisteten Menüpunkte werden in der
  *      Navigation ausgeblendet.
  *   2. Ein rotes diagonales "TEST"-Ribbon erscheint oben rechts
  *      (siehe @/components/StagingRibbon, eingebunden in AppShell).
@@ -20,7 +20,7 @@
  * Menüpunkte ergänzen/entfernen, die im Testbetrieb ausgeblendet werden
  * sollen (z. B. '/sepa-lastschriftmandat').
  */
-export const STAGING_HIDDEN_ROUTES: string[] = [
+export const PRODUCTION_HIDDEN_ROUTES: string[] = [
 	// Standard-Auswahl für den Testbetrieb (nach Belieben anpassen):
 	'/mitgliedsantrag',
 	'/ausschreibung-hzd-koerung',
@@ -32,6 +32,6 @@ export function isStagingEnabled(): boolean {
 }
 
 /** true, wenn im Testbetrieb ein bestimmtes Menüziel ausgeblendet werden soll. */
-export function isRouteStagingHidden(href: string): boolean {
-	return isStagingEnabled() && STAGING_HIDDEN_ROUTES.includes(href);
+export function isRouteHidden(href: string): boolean {
+	return isStagingEnabled() && PRODUCTION_HIDDEN_ROUTES.includes(href);
 }

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { isSonderleiter } from "@/lib/user-groups";
-import { isRouteStagingHidden } from "@/lib/staging";
+import { isRouteHidden } from "@/lib/staging";
 
 type NavLink = {
     name: string;
@@ -45,14 +45,14 @@ const stammItems: NavLink[] = [
 // Die Auswahl ist vollständig per Code steuerbar über STAGING_HIDDEN_ROUTES
 // in @/lib/staging. Ohne aktiven Testbetrieb sind alle Listen ungefiltert
 // (bestehendes Verhalten bleibt unverändert).
-const hiddenInStaging = (items: NavLink[]) =>
-    items.filter((item) => !isRouteStagingHidden(item.href));
+const isMenuItemVisible = (items: NavLink[]) =>
+    items.filter((item) => !isRouteHidden(item.href));
 
-const visibleFormularItems = hiddenInStaging(formularItems);
-const visibleSonderleiterItems = hiddenInStaging(sonderleiterItems);
-const visibleInterneFormularItems = hiddenInStaging(interneFormularItems);
-const visibleMemberItems = hiddenInStaging(memberItems);
-const visibleStammItems = hiddenInStaging(stammItems);
+const visibleFormularItems = isMenuItemVisible(formularItems);
+const visibleSonderleiterItems = isMenuItemVisible(sonderleiterItems);
+const visibleInterneFormularItems = isMenuItemVisible(interneFormularItems);
+const visibleMemberItems = isMenuItemVisible(memberItems);
+const visibleStammItems = isMenuItemVisible(stammItems);
 
 const desktopTriggerClass = (active: boolean) =>
     `inline-flex items-center gap-1 border-b-2 px-1 pt-1 text-base font-medium ${
