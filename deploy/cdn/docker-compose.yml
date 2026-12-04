@@ -7,4 +7,4 @@ services:
     volumes:
       - ${FILES_DIR:-./files}:/var/www:ro
       - ./default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./htpasswd:/etc/nginx/.htpasswd:ro
+      - ./passwd:/etc/nginx/.htpasswd:ro
