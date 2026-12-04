@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { isSonderleiter } from "@/lib/user-groups";
+import { isRouteStagingHidden } from "@/lib/staging";
 
 type NavLink = {
     name: string;
@@ -39,6 +40,19 @@ const stammItems: NavLink[] = [
     { name: "HZD-Hunde", href: "/hunde" },
     { name: "HZD-Züchter", href: "/zuechter" },
 ];
+
+// Testbetrieb (NEXT_PUBLIC_STAGING=true): gezielt Menüpunkte ausblenden.
+// Die Auswahl ist vollständig per Code steuerbar über STAGING_HIDDEN_ROUTES
+// in @/lib/staging. Ohne aktiven Testbetrieb sind alle Listen ungefiltert
+// (bestehendes Verhalten bleibt unverändert).
+const hiddenInStaging = (items: NavLink[]) =>
+    items.filter((item) => !isRouteStagingHidden(item.href));
+
+const visibleFormularItems = hiddenInStaging(formularItems);
+const visibleSonderleiterItems = hiddenInStaging(sonderleiterItems);
+const visibleInterneFormularItems = hiddenInStaging(interneFormularItems);
+const visibleMemberItems = hiddenInStaging(memberItems);
+const visibleStammItems = hiddenInStaging(stammItems);
 
 const desktopTriggerClass = (active: boolean) =>
     `inline-flex items-center gap-1 border-b-2 px-1 pt-1 text-base font-medium ${
@@ -76,6 +90,17 @@ export default function Navigation() {
     const { user, isAuthenticated, isInitialized } = useAuth();
     const showMemberItems = isInitialized && isAuthenticated;
     const canUseSonderleiter = showMemberItems && isSonderleiter(user);
+
+    // Sichtbarkeit je Abschnitt – berücksichtigt Testbetrieb (ausgeblendete
+    // Menüpunkte) UND den Mitgliederstatus. Ohne Testbetrieb entspricht das
+    // exakt dem bisherigen Verhalten.
+    const showFormulare = visibleFormularItems.length > 0;
+    const showInterneItems = visibleInterneFormularItems.length > 0;
+    const showSonderleiterItems =
+        canUseSonderleiter && visibleSonderleiterItems.length > 0;
+    const showIntern = showMemberItems && (showInterneItems || showSonderleiterItems);
+    const showMemberLinks = showMemberItems && visibleMemberItems.length > 0;
+    const showStamm = showMemberItems && visibleStammItems.length > 0;
     const [mobile, setMobile] = useState({ open: false, path: pathname });
     const [menuState, setMenuState] = useState({
         id: null as string | null,
@@ -134,92 +159,26 @@ export default function Navigation() {
         <>
             <div className="hidden sm:flex sm:items-center sm:gap-2" ref={desktopRef}>
                 <div className="flex sm:space-x-6">
-                    <div className="relative">
-                        <button
-                            type="button"
-                            aria-expanded={openMenu === "formulare"}
-                            aria-haspopup="menu"
-                            onClick={() => toggleMenu("formulare")}
-                            className={desktopTriggerClass(isAnyActive(formularItems))}
-                        >
-                            Formulare
-                            <span aria-hidden="true">
-                                {openMenu === "formulare" ? "▴" : "▾"}
-                            </span>
-                        </button>
-                        {openMenu === "formulare" && (
-                            <div
-                                role="menu"
-                                className="absolute left-0 top-full z-30 mt-1 min-w-56 rounded-md bg-white py-1 shadow-lg dark:bg-gray-800"
-                            >
-                                {formularItems.map((item) => (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        role="menuitem"
-                                        className={menuLinkClass(isActive(item.href))}
-                                        onClick={closeMenus}
-                                    >
-                                        {item.name}
-                                    </Link>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-
-                    {showMemberItems && (
+                    {showFormulare && (
                         <div className="relative">
                             <button
                                 type="button"
-                                aria-expanded={openMenu === "intern"}
+                                aria-expanded={openMenu === "formulare"}
                                 aria-haspopup="menu"
-                                onClick={() => toggleMenu("intern")}
-                                className={desktopTriggerClass(
-                                    isAnyActive([
-                                        ...sonderleiterItems,
-                                        ...interneFormularItems,
-                                    ]),
-                                )}
+                                onClick={() => toggleMenu("formulare")}
+                                className={desktopTriggerClass(isAnyActive(visibleFormularItems))}
                             >
-                                Interne Formulare
+                                Formulare
                                 <span aria-hidden="true">
-                                    {openMenu === "intern" ? "▴" : "▾"}
+                                    {openMenu === "formulare" ? "▴" : "▾"}
                                 </span>
                             </button>
-                            {openMenu === "intern" && (
+                            {openMenu === "formulare" && (
                                 <div
                                     role="menu"
-                                    className="absolute left-0 top-full z-30 mt-1 min-w-64 rounded-md bg-white py-1 shadow-lg dark:bg-gray-800"
+                                    className="absolute left-0 top-full z-30 mt-1 min-w-56 rounded-md bg-white py-1 shadow-lg dark:bg-gray-800"
                                 >
-                                    {canUseSonderleiter ? (
-                                        <div role="group" aria-label="Sonderleiter">
-                                            <p className="px-4 pb-1 pt-2 text-sm font-medium text-gray-900 dark:text-white">
-                                                Sonderleiter
-                                            </p>
-                                            {sonderleiterItems.map((item) => (
-                                                <Link
-                                                    key={item.href}
-                                                    href={item.href}
-                                                    role="menuitem"
-                                                    className={`${menuLinkClass(isActive(item.href))} pl-8`}
-                                                    onClick={closeMenus}
-                                                >
-                                                    {item.name}
-                                                </Link>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <span
-                                            role="menuitem"
-                                            aria-disabled="true"
-                                            className="block cursor-not-allowed px-4 py-2 text-sm text-gray-400"
-                                        >
-                                            Sonderleiter
-                                        </span>
-                                    )}
-
-                                    {/* HD-Beurteilung – ganz unten im Menü */}
-                                    {interneFormularItems.map((item) => (
+                                    {visibleFormularItems.map((item) => (
                                         <Link
                                             key={item.href}
                                             href={item.href}
@@ -235,7 +194,75 @@ export default function Navigation() {
                         </div>
                     )}
 
-                    {showMemberItems && memberItems.map((item) => (
+                    {showIntern && (
+                        <div className="relative">
+                            <button
+                                type="button"
+                                aria-expanded={openMenu === "intern"}
+                                aria-haspopup="menu"
+                                onClick={() => toggleMenu("intern")}
+                                className={desktopTriggerClass(
+                                    isAnyActive([
+                                        ...visibleSonderleiterItems,
+                                        ...visibleInterneFormularItems,
+                                    ]),
+                                )}
+                            >
+                                Interne Formulare
+                                <span aria-hidden="true">
+                                    {openMenu === "intern" ? "▴" : "▾"}
+                                </span>
+                            </button>
+                            {openMenu === "intern" && (
+                                <div
+                                    role="menu"
+                                    className="absolute left-0 top-full z-30 mt-1 min-w-64 rounded-md bg-white py-1 shadow-lg dark:bg-gray-800"
+                                >
+                                    {showSonderleiterItems ? (
+                                        <div role="group" aria-label="Sonderleiter">
+                                            <p className="px-4 pb-1 pt-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                Sonderleiter
+                                            </p>
+                                            {visibleSonderleiterItems.map((item) => (
+                                                <Link
+                                                    key={item.href}
+                                                    href={item.href}
+                                                    role="menuitem"
+                                                    className={`${menuLinkClass(isActive(item.href))} pl-8`}
+                                                    onClick={closeMenus}
+                                                >
+                                                    {item.name}
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    ) : showInterneItems ? (
+                                        <span
+                                            role="menuitem"
+                                            aria-disabled="true"
+                                            className="block cursor-not-allowed px-4 py-2 text-sm text-gray-400"
+                                        >
+                                            Sonderleiter
+                                        </span>
+                                    ) : null}
+
+                                    {/* HD-Beurteilung – ganz unten im Menü */}
+                                    {visibleInterneFormularItems.map((item) => (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            role="menuitem"
+                                            className={menuLinkClass(isActive(item.href))}
+                                            onClick={closeMenus}
+                                        >
+                                            {item.name}
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {showMemberLinks && visibleMemberItems.map((item) => (
                         <Link
                             key={item.href}
                             href={item.href}
@@ -245,14 +272,14 @@ export default function Navigation() {
                         </Link>
                     ))}
 
-                    {showMemberItems && (
+                    {showStamm && (
                         <div className="relative">
                             <button
                                 type="button"
                                 aria-expanded={openMenu === "stamm"}
                                 aria-haspopup="menu"
                                 onClick={() => toggleMenu("stamm")}
-                                className={desktopTriggerClass(isAnyActive(stammItems))}
+                                className={desktopTriggerClass(isAnyActive(visibleStammItems))}
                             >
                                 Stammdaten
                                 <span aria-hidden="true">
@@ -264,7 +291,7 @@ export default function Navigation() {
                                     role="menu"
                                     className="absolute left-0 top-full z-30 mt-1 min-w-44 rounded-md bg-white py-1 shadow-lg dark:bg-gray-800"
                                 >
-                                    {stammItems.map((item) => (
+                                    {visibleStammItems.map((item) => (
                                         <Link
                                             key={item.href}
                                             href={item.href}
@@ -333,8 +360,10 @@ export default function Navigation() {
                     id="mobile-menu"
                 >
                     <div className="space-y-1 border-t px-4 pb-3 pt-2 shadow-sm dark:border-gray-700">
-                        <p className={sectionLabelClass}>Öffentliche Formulare</p>
-                        {formularItems.map((item) => (
+                        {showFormulare && (
+                            <p className={sectionLabelClass}>Öffentliche Formulare</p>
+                        )}
+                        {showFormulare && visibleFormularItems.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
@@ -345,38 +374,36 @@ export default function Navigation() {
                             </Link>
                         ))}
 
-                        {showMemberItems && (
+                        {showIntern && (
                             <p className={sectionLabelClass}>Interne Formulare</p>
                         )}
-                        {showMemberItems && (
-                            canUseSonderleiter ? (
-                                <>
-                                    <p className="px-3 pt-2 text-sm font-medium text-gray-900 dark:text-white">
-                                        Sonderleiter
-                                    </p>
-                                    {sonderleiterItems.map((item) => (
-                                        <Link
-                                            key={item.href}
-                                            href={item.href}
-                                            className={`${mobileLinkClass(isActive(item.href))} ml-3`}
-                                            onClick={closeMenus}
-                                        >
-                                            {item.name}
-                                        </Link>
-                                    ))}
-                                </>
-                            ) : (
-                                <span
-                                    aria-disabled="true"
-                                    className="block cursor-not-allowed border-l-4 border-transparent py-2 pl-3 pr-4 text-lg font-medium text-gray-400"
-                                >
+                        {showMemberItems && (showSonderleiterItems ? (
+                            <>
+                                <p className="px-3 pt-2 text-sm font-medium text-gray-900 dark:text-white">
                                     Sonderleiter
-                                </span>
-                            )
-                        )}
+                                </p>
+                                {visibleSonderleiterItems.map((item) => (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        className={`${mobileLinkClass(isActive(item.href))} ml-3`}
+                                        onClick={closeMenus}
+                                    >
+                                        {item.name}
+                                    </Link>
+                                ))}
+                            </>
+                        ) : showInterneItems ? (
+                            <span
+                                aria-disabled="true"
+                                className="block cursor-not-allowed border-l-4 border-transparent py-2 pl-3 pr-4 text-lg font-medium text-gray-400"
+                            >
+                                Sonderleiter
+                            </span>
+                        ) : null)}
 
                         {/* HD-Beurteilung – ganz unten im Menü */}
-                        {showMemberItems && interneFormularItems.map((item) => (
+                        {showMemberItems && showInterneItems && visibleInterneFormularItems.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
@@ -387,7 +414,7 @@ export default function Navigation() {
                             </Link>
                         ))}
 
-                        {showMemberItems && memberItems.map((item) => (
+                        {showMemberLinks && visibleMemberItems.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
@@ -398,10 +425,10 @@ export default function Navigation() {
                             </Link>
                         ))}
 
-                        {showMemberItems && (
+                        {showStamm && (
                             <p className={sectionLabelClass}>Stammdaten</p>
                         )}
-                        {showMemberItems && stammItems.map((item) => (
+                        {showStamm && visibleStammItems.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
