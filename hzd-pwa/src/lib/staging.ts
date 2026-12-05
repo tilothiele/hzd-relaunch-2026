@@ -39,7 +39,8 @@ export function isStagingEnabled(): boolean {
 /** true, wenn im Testbetrieb ein bestimmtes Menüziel ausgeblendet werden soll. */
 export function isRouteHidden(href: string): boolean {
 	if(isStagingEnabled()) {
-		return true;
+		return false;
 	}
-	return PRODUCTION_HIDDEN_ROUTES.includes(href);
+	const rv = PRODUCTION_HIDDEN_ROUTES.includes(href);
+	return rv;
 }
