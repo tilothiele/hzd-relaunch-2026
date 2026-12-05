@@ -113,12 +113,21 @@ function text(value: string | null | undefined): string {
   return value?.trim() ?? '';
 }
 
-/** ISO-Datum (JJJJ-MM-TT) als TT.M.JJJJ, sonst den Rohwert. */
+/**
+ * ISO-Datum (JJJJ-MM-TT) als TT.M.JJJJ bzw. ISO-Monat (JJJJ-MM,
+ * Kurzzeit-Von/Bis) als MM.JJJJ, sonst den Rohwert.
+ */
 function formatDatum(value: string | undefined): string {
   const trimmed = text(value);
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
-  if (!match) return trimmed;
-  return `${Number(match[3])}.${Number(match[2])}.${match[1]}`;
+  const date = /^(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
+  if (date) {
+    return `${Number(date[3])}.${Number(date[2])}.${date[1]}`;
+  }
+  const month = /^(\d{4})-(\d{2})$/.exec(trimmed);
+  if (month) {
+    return `${month[2]}.${month[1]}`;
+  }
+  return trimmed;
 }
 
 function mitgliedschaftZeile(data: FormData): MitgliedschaftZeile {

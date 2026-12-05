@@ -30,41 +30,13 @@ const VORLAGE_PLATZHALTER: Array<{
     wert: 'Name der Regionalgruppe zur gewählten Ortsgruppe',
     hinweis: 'RegionalUnit.Name der gewählten LocalCommunity.',
   },
-  {
-    pl: 'Name',
-    wert: 'Name der Schriftführung (Secretary) der gewählten Ortsgruppe',
-    hinweis: 'Secretary.Name; ohne hinterlegten Namen wird der Ortsgruppenname verwendet.',
-  },
-  {
-    pl: 'Street',
-    wert: 'Straße der Ortsgruppe',
-    hinweis: 'Secretary.Street, sonst LocalCommunity.Street.',
-  },
-  {
-    pl: 'ZipCity',
-    wert: 'PLZ und Ort',
-    hinweis: 'Secretary.ZipCity, sonst LocalCommunity ZipCode/City.',
-  },
-  {
-    pl: 'Phone',
-    wert: 'Telefon der Schriftführung (Secretary)',
-    hinweis: 'Secretary.Phone; ohne Angabe des Sekretariats CFO, dann CEO (Ortsgruppe/Regionalgruppe).',
-  },
-  {
-    pl: 'Email1',
-    wert: 'E-Mail-Adresse (Email1)',
-    hinweis: 'Secretary.Email1, sonst der Finanzverwaltung (CFO).',
-  },
-  {
-    pl: 'Email2',
-    wert: 'Zweite E-Mail-Adresse (Email2)',
-    hinweis: 'Secretary.Email2, sonst CEO; leer, wenn keine zweite Adresse hinterlegt ist.',
-  },
-  {
-    pl: 'antrag_fuer',
-    wert: 'Name im Antragstitel',
-    hinweis: 'Name der gewählten Ortsgruppe.',
-  },
+  { pl: 'Name', wert: 'Name der Schriftführung (Secretary)', hinweis: 'Secretary.Name der gewählten Ortsgruppe.' },
+  { pl: 'Street', wert: 'Straße', hinweis: 'Secretary.Street der gewählten Ortsgruppe.' },
+  { pl: 'ZipCity', wert: 'PLZ und Ort', hinweis: 'Secretary.ZipCity der gewählten Ortsgruppe.' },
+  { pl: 'Phone', wert: 'Telefon', hinweis: 'Secretary.Phone der gewählten Ortsgruppe.' },
+  { pl: 'Email1', wert: 'E-Mail-Adresse', hinweis: 'Secretary.Email1 der gewählten Ortsgruppe.' },
+  { pl: 'Email2', wert: '–', hinweis: 'Wird nicht verwendet, bleibt leer.' },
+  { pl: 'antrag_fuer', wert: 'Name im Antragstitel', hinweis: 'Name der gewählten Ortsgruppe.' },
   { pl: 'anrede', wert: 'Antragsteller – Anrede' },
   { pl: 'vorname', wert: 'Antragsteller – Vorname' },
   { pl: 'name', wert: 'Antragsteller – Name' },
@@ -89,11 +61,15 @@ const VORLAGE_PLATZHALTER: Array<{
   { pl: 'hund_chip', wert: 'Hund – Chipnummer' },
   {
     pl: 'mitgliedschaft_label',
-    wert: 'Bezeichnung der gewählten Mitgliedschaft',
-    hinweis: 'Bei Kurzmitgliedschaft inklusive Von- und Bis-Datum.',
+    wert: 'Mitgliedschaftsart',
+    hinweis: 'Bezeichnung der gewählten Mitgliedschaft; bei Kurzzeitmitgliedschaft inklusive von- und bis-Datum.',
   },
-  { pl: 'mitgliedschaft_zeitraum', wert: 'Zeitraum (jährlich oder monatlich)' },
-  { pl: 'mitgliedschaft_preis', wert: 'Beitrag der gewählten Mitgliedschaft' },
+  {
+    pl: 'mitgliedschaft_zeitraum',
+    wert: 'Zahlart',
+    hinweis: 'Monatlich bei Kurzzeitmitgliedschaft, sonst jährlich.',
+  },
+  { pl: 'mitgliedschaft_preis', wert: 'Betrag der gewählten Mitgliedschaft' },
   {
     pl: 'familien_hinweis',
     wert: 'Hinweis zur Familienmitgliedschaft',
@@ -1209,11 +1185,12 @@ export default function AntragForm() {
                 <li>
                   Headline und antrag_fuer kommen aus der gewählten
                   Ortsgruppe (LocalCommunity) und ihrer Regionalgruppe.
-                  Name, Street, ZipCity, Phone, Email1 und Email2 bilden
-                  primär die Kontaktdaten der dort hinterlegten
-                  Schriftführung (Secretary); fehlende Einzelwerte fallen
-                  auf die Ortsgruppe bzw. Regionalgruppe (CFO, dann CEO)
-                  zurück. name (klein) ist der Antragsteller.
+                  Name, Street, ZipCity, Phone und Email1 kommen
+                  ausschließlich aus dem dort hinterlegten Kontakt der
+                  Schriftführung (Secretary); Email2 bleibt leer.
+                  Bei der Mitgliedschaft stehen Mitgliedschaftsart
+                  (ggf. mit von/bis), Zahlart (jährlich/monatlich) und
+                  Betrag. name (klein) ist der Antragsteller.
                 </li>
                 <li>
                   Es wird nur das PDF erzeugt. Der Antrag wird nicht gespeichert
