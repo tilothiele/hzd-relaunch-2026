@@ -42,24 +42,24 @@ interface MitgliedschaftZeile {
 const MITGLIEDSCHAFTEN: Record<string, Omit<MitgliedschaftZeile, 'label'> & { label: string | ((von: string, bis: string) => string) }> = {
   'HZD Vollmitgliedschaft': {
     label: 'Ortsgruppenmitglied mit HZD Vollmitgliedschaft',
-    preis: '31,00 €',
+    preis: '35,00 €',
     zeitraum: 'jährlich',
   },
-  Ortsgruppenmitglied: {
-    label: 'Ortsgruppenmitglied',
-    preis: '138,00 €',
-    zeitraum: 'jährlich',
-  },
+  // Ortsgruppenmitglied: {
+  //   label: 'Ortsgruppenmitglied',
+  //   preis: '138,00 €',
+  //   zeitraum: 'jährlich',
+  // },
   Kurzzeitmitglied: {
     label: (von, bis) => `Kurzmitgliedschaft von: ${von} bis: ${bis}`,
     preis: '11,50 €',
     zeitraum: 'monatlich',
   },
-  'OG Familienmitglied': {
-    label: 'Ortsgruppenfamilienmitglied ohne HZD Familienmitgliedschaft',
-    preis: '16,00 €',
-    zeitraum: 'jährlich',
-  },
+  // 'OG Familienmitglied': {
+  //   label: 'Ortsgruppenfamilienmitglied ohne HZD Familienmitgliedschaft',
+  //   preis: '16,00 €',
+  //   zeitraum: 'jährlich',
+  // },
   'HZD Familienmitglied': {
     label: 'Ortsgruppenfamilienmitglied mit HZD Familienmitgliedschaft',
     preis: '16,00 €',
