@@ -21,7 +21,7 @@ export function proxy(request: NextRequest) {
 	const hasValidToken = hasToken && !isStrapiJwtExpired(token)
 
 	const isPublicPath = pathname === '/login'
-		|| pathname === '/mitgliedsantrag'
+		|| pathname === '/og-mitgliedsantrag'
 		|| pathname === '/sepa-lastschriftmandat'
 		|| pathname === '/ausschreibung-hzd-koerung'
 		|| pathname === '/antrag-bestaetigung'

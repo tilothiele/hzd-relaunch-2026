@@ -13,7 +13,7 @@ type NavLink = {
 };
 
 const formularItems: NavLink[] = [
-    { name: "Mitgliedsantrag", href: "/mitgliedsantrag" },
+    { name: "Mitgliedsantrag", href: "/og-mitgliedsantrag" },
     { name: "SEPA-Lastschriftmandat", href: "/sepa-lastschriftmandat" },
 ];
 

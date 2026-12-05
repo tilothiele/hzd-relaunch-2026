@@ -26,14 +26,33 @@ function contactRecord(value: unknown): Record<string, unknown> | null {
 	return asRecord(record.data) ?? record
 }
 
-/** Contact.Phone plus Contact.Email1, sonst Contact.Email2. */
+/**
+ * Contact-Daten einer Person (Secretary/CFO/CEO): Name, Street,
+ * ZipCity, Phone, Email1, Email2.
+ */
 function asPerson(value: unknown): RegionalUnitPerson | null {
 	const record = contactRecord(value)
 	if (!record) return null
-	const phone = asText(record.Phone)
-	const email = asText(record.Email1) ?? asText(record.Email2)
-	if (!phone && !email) return null
-	return { phone, email }
+	const person: RegionalUnitPerson = {
+		name: asText(record.Name),
+		street: asText(record.Street),
+		zipCity: asText(record.ZipCity),
+		phone: asText(record.Phone),
+		email1: asText(record.Email1),
+		email2: asText(record.Email2),
+	}
+	const fields = [
+		person.name,
+		person.street,
+		person.zipCity,
+		person.phone,
+		person.email1,
+		person.email2,
+	]
+	if (fields.every((field) => field === null)) {
+		return null
+	}
+	return person
 }
 
 function asCommunity(value: unknown): RegionalUnitCommunity | null {
@@ -72,7 +91,14 @@ function asRegionalUnit(value: unknown): RegionalUnit | null {
 	}
 }
 
-const CONTACT_FIELDS = ['Phone', 'Email1', 'Email2'] as const
+const CONTACT_FIELDS = [
+	'Name',
+	'Street',
+	'ZipCity',
+	'Phone',
+	'Email1',
+	'Email2',
+] as const
 
 function setContactFields(params: URLSearchParams, prefix: string) {
 	CONTACT_FIELDS.forEach((field, index) => {

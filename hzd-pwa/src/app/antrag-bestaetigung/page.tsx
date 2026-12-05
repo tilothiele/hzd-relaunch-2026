@@ -105,7 +105,7 @@ export default async function AntragBestaetigungPage({ searchParams }: Confirmat
           {/* Back to Home Button */}
           <div className="mt-8 text-center">
             <Link 
-              href="/mitgliedsantrag"
+              href="/og-mitgliedsantrag"
               className="inline-block bg-blue-900 text-white px-8 py-3 rounded-lg hover:bg-blue-800 transition-colors font-semibold"
             >
               Zurück zum Mitgliedsantrag

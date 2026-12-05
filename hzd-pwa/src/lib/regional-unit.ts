@@ -1,13 +1,20 @@
 /**
  * Briefkopf des Mitgliedsantrags aus einer RegionalUnit.
- * Straße und Ort stammen von den verknüpften Ortsgruppen,
- * Telefon und E-Mail stammen aus dem verknüpften Contact
- * (Phone, Email1, sonst Email2) von CFO, CEO und Schriftführung.
+ *
+ * Die Anschrift, an die der unterschriebene Antrag gesendet wird,
+ * stammt primär von der Schriftführung (Secretary) der gewählten
+ * Ortsgruppe: Name, Straße, PLZ/Ort, Telefon, Email1.
+ * Solange dort einzelne Werte fehlen, greift das bisherige
+ * Fallback über Ortsgruppe/Regionalgruppe (CFO, dann CEO).
  */
 
 export interface RegionalUnitPerson {
+	name: string | null
+	street: string | null
+	zipCity: string | null
 	phone: string | null
-	email: string | null
+	email1: string | null
+	email2: string | null
 }
 
 export interface RegionalUnitCommunity {
@@ -50,20 +57,34 @@ function joinLines(values: string[]): string {
 	return values.filter((value) => value !== '').join('\n')
 }
 
-function firstPhone(
-	...people: Array<RegionalUnitPerson | null | undefined>
+/** Erster nicht-leerer Wert (geputzt) der übergebenen Kandidaten. */
+function pick(
+	...values: Array<string | null | undefined>
 ): string {
-	return people
-		.map((person) => clean(person?.phone))
-		.find((value) => value !== '') ?? ''
+	for (const value of values) {
+		const cleaned = clean(value)
+		if (cleaned !== '') {
+			return cleaned
+		}
+	}
+	return ''
 }
 
-function firstEmail(
-	...people: Array<RegionalUnitPerson | null | undefined>
+/**
+ * Zweite, vom primären Email1 verschiedene E-Mail-Adresse aus einer
+ * Kandidatenliste (z. B. Email2 des Sekretariats, dann CEO), sonst ''.
+ */
+function pickEmail(
+	exclude: string,
+	...values: Array<string | null | undefined>
 ): string {
-	return people
-		.map((person) => clean(person?.email))
-		.find((value) => value !== '') ?? ''
+	for (const value of values) {
+		const cleaned = clean(value)
+		if (cleaned !== '' && cleaned !== exclude) {
+			return cleaned
+		}
+	}
+	return ''
 }
 
 function zipCity(community: RegionalUnitCommunity): string {
@@ -73,52 +94,75 @@ function zipCity(community: RegionalUnitCommunity): string {
 }
 
 export function buildRegionalUnitHeader(unit: RegionalUnit): RegionalUnitHeader {
-	const names = unit.communities.map((community) => clean(community.name))
-	const communityNames = names.filter((name) => name !== '')
-	const email1 = firstEmail(unit.cfo)
-	const email2 = firstEmail(unit.secretary, unit.ceo)
+	const secretary = unit.secretary
+	const communityNames = unit.communities
+		.map((community) => clean(community.name))
+		.filter((name) => name !== '')
+	const email1 = pick(secretary?.email1, unit.cfo?.email1, unit.cfo?.email2)
+	const email2 = pickEmail(
+		email1,
+		secretary?.email2,
+		unit.ceo?.email1,
+		unit.ceo?.email2,
+	)
 	return {
 		headline: clean(unit.name),
-		name: joinLines(communityNames),
-		street: joinLines(
-			unit.communities.map((community) => clean(community.street)),
-		),
-		zipCity: joinLines(unit.communities.map(zipCity)),
-		phone: firstPhone(unit.cfo, unit.ceo, unit.secretary),
+		name: clean(secretary?.name) || joinLines(communityNames),
+		street: clean(secretary?.street) ||
+			joinLines(
+				unit.communities.map((community) => clean(community.street)),
+			),
+		zipCity: clean(secretary?.zipCity) || joinLines(unit.communities.map(zipCity)),
+		phone: pick(secretary?.phone, unit.cfo?.phone, unit.ceo?.phone),
 		email1,
-		email2: email2 !== '' && email2 !== email1 ? email2 : '',
+		email2,
 		antragFuer: communityNames.join(', ') || clean(unit.name),
 	}
 }
 
-/** Briefkopf für genau eine gewählte Ortsgruppe. */
+/**
+ * Briefkopf für genau eine gewählte Ortsgruppe.
+ * Die Sende-Adresse wird primär aus dem Secretary-Kontakt der
+ * Ortsgruppe gebildet (Name, Straße, PLZ/Ort, Telefon, E-Mail);
+ * fehlende Einzelwerte fallen auf die Ortsgruppe bzw. die
+ * Regionalgruppe (CFO, dann CEO) zurück.
+ */
 export function buildLocalCommunityHeader(
 	unit: RegionalUnit,
 	community: RegionalUnitCommunity,
 ): RegionalUnitHeader {
-	const email1 = firstEmail(community.cfo, unit.cfo)
-	const email2 = firstEmail(
-		community.secretary,
-		community.ceo,
-		unit.secretary,
-		unit.ceo,
+	const secretary = community.secretary
+	const communityName = clean(community.name)
+	const name = pick(secretary?.name, communityName)
+	const email1 = pick(
+		secretary?.email1,
+		community.cfo?.email1,
+		community.cfo?.email2,
+		unit.cfo?.email1,
+		unit.cfo?.email2,
 	)
-	const name = clean(community.name)
+	const email2 = pickEmail(
+		email1,
+		secretary?.email2,
+		community.ceo?.email1,
+		community.ceo?.email2,
+		unit.secretary?.email2,
+		unit.ceo?.email1,
+	)
 	return {
 		headline: clean(unit.name),
 		name,
-		street: clean(community.street),
-		zipCity: zipCity(community),
-		phone: firstPhone(
-			community.cfo,
-			community.ceo,
-			community.secretary,
-			unit.cfo,
-			unit.ceo,
-			unit.secretary,
+		street: pick(secretary?.street, community.street),
+		zipCity: pick(secretary?.zipCity, zipCity(community)),
+		phone: pick(
+			secretary?.phone,
+			community.cfo?.phone,
+			community.ceo?.phone,
+			unit.cfo?.phone,
+			unit.ceo?.phone,
 		),
 		email1,
-		email2: email2 !== '' && email2 !== email1 ? email2 : '',
-		antragFuer: name || clean(unit.name),
+		email2,
+		antragFuer: communityName || clean(unit.name),
 	}
 }

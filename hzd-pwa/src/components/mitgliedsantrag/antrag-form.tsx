@@ -32,23 +32,33 @@ const VORLAGE_PLATZHALTER: Array<{
   },
   {
     pl: 'Name',
-    wert: 'Name der gewählten Ortsgruppe',
-    hinweis: 'LocalCommunity.Name aus der Auswahlliste.',
+    wert: 'Name der Schriftführung (Secretary) der gewählten Ortsgruppe',
+    hinweis: 'Secretary.Name; ohne hinterlegten Namen wird der Ortsgruppenname verwendet.',
   },
-  { pl: 'Street', wert: 'Straße der gewählten Ortsgruppe' },
-  { pl: 'ZipCity', wert: 'PLZ und Ort der gewählten Ortsgruppe' },
+  {
+    pl: 'Street',
+    wert: 'Straße der Ortsgruppe',
+    hinweis: 'Secretary.Street, sonst LocalCommunity.Street.',
+  },
+  {
+    pl: 'ZipCity',
+    wert: 'PLZ und Ort',
+    hinweis: 'Secretary.ZipCity, sonst LocalCommunity ZipCode/City.',
+  },
   {
     pl: 'Phone',
-    wert: 'Telefon der Ortsgruppe',
-    hinweis: 'Zuerst CFO, sonst CEO, sonst Schriftführung der Ortsgruppe, sonst der Regionalgruppe.',
+    wert: 'Telefon der Schriftführung (Secretary)',
+    hinweis: 'Secretary.Phone; ohne Angabe des Sekretariats CFO, dann CEO (Ortsgruppe/Regionalgruppe).',
   },
   {
     pl: 'Email1',
-    wert: 'E-Mail der Finanzverwaltung (CFO)',
+    wert: 'E-Mail-Adresse (Email1)',
+    hinweis: 'Secretary.Email1, sonst der Finanzverwaltung (CFO).',
   },
   {
     pl: 'Email2',
-    wert: 'E-Mail der Schriftführung, sonst des CEO',
+    wert: 'Zweite E-Mail-Adresse (Email2)',
+    hinweis: 'Secretary.Email2, sonst CEO; leer, wenn keine zweite Adresse hinterlegt ist.',
   },
   {
     pl: 'antrag_fuer',
@@ -473,6 +483,9 @@ export default function AntragForm() {
             )}
             {selectedOrtsgruppe && (
               <div className="text-l text-blue-600 space-y-0.5">
+                {selectedOrtsgruppe.header.name && (
+                  <p>{selectedOrtsgruppe.header.name}</p>
+                )}
                 {selectedOrtsgruppe.header.street.split('\n').filter(Boolean).map((line, index) => (
                   <p key={`street-${index}`}>{line}</p>
                 ))}
@@ -1194,10 +1207,13 @@ export default function AntragForm() {
                   stehen (Kopfzeile, Tabelle, Fußzeile).
                 </li>
                 <li>
-                  Headline, Name, Street, ZipCity, Phone, Email1, Email2 und
-                  antrag_fuer kommen aus der oben gewählten Ortsgruppe
-                  (LocalCommunity) und ihrer Regionalgruppe.
-                  Name (groß) ist die Ortsgruppe, name (klein) der Antragsteller.
+                  Headline und antrag_fuer kommen aus der gewählten
+                  Ortsgruppe (LocalCommunity) und ihrer Regionalgruppe.
+                  Name, Street, ZipCity, Phone, Email1 und Email2 bilden
+                  primär die Kontaktdaten der dort hinterlegten
+                  Schriftführung (Secretary); fehlende Einzelwerte fallen
+                  auf die Ortsgruppe bzw. Regionalgruppe (CFO, dann CEO)
+                  zurück. name (klein) ist der Antragsteller.
                 </li>
                 <li>
                   Es wird nur das PDF erzeugt. Der Antrag wird nicht gespeichert
