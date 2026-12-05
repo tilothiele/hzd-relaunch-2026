@@ -608,7 +608,7 @@ export default function SepaMandatForm() {
               {/* Hinweis (entspricht der ehemaligen gelben Box im PDF) */}
               <div className="mx-auto max-w-2xl p-4 bg-blue-50 border border-blue-200 rounded-lg">
                 <p className="text-sm text-blue-800">
-                  Bitte senden Sie das ausgefüllte Formular an den Finanzverwalter Ihrer
+                  Bitte senden Sie das ausgefüllte und unterschriebene Formular an den Finanzverwalter Ihrer
                   zuständigen Regionalgruppe. Die Sende-Adresse sehen Sie oben unter
                   Ihrer Auswahl.
                 </p>
