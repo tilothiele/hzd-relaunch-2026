@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
 import { breederDetailPath } from '@/lib/breeder-display-utils'
 import { dogDetailPath } from '@/lib/dog-utils'
-import { getStrapiBaseUrl } from '@/lib/server/strapi-client'
+import { getPublicSiteUrl } from '@/lib/server/site-url'
 import { fetchSitemapData } from '@/lib/strapi/api'
 
 const noLeadingSlash = (route: string) => route.startsWith('/') ? route.slice(1) : route
@@ -31,8 +31,7 @@ function uniqueRoutes(routes: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
 export const revalidate = 0
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const baseUrl = getStrapiBaseUrl()
-	const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hzd-hovawart.de'
+	const siteUrl = getPublicSiteUrl()
 
 	try {
 		const data = await fetchSitemapData()
