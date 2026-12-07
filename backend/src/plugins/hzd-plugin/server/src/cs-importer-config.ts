@@ -20,6 +20,8 @@
  * `breeder.deckruedenbesitzer` (Rolle S) schreibt „Aktualisiere Deckrüden“.
  * Hat ein Breeder schon Rolle S, schreibt „Verarbeite CS_Member“ nur
  * `cPhone` und `cBreederEmail` mit der Deckrüdenbesitzer-Konfiguration.
+ * `Phone` und `BreederEmail` sind nicht konfigurierbar. Sie werden nur
+ * beim Insert geschrieben, als Kopie von `cPhone` bzw. `cEmail`.
  * „Aktualisiere Züchter“ ändert keine Collection-Felder, sondern nur
  * Benutzergruppen.
  */
@@ -136,6 +138,9 @@ export const USER_IMPORT_FIELDS = [
 		STEP_MEMBER,
 		'overwrite',
 		'CS_Member.PersonIsABreeder, CS_Member.DateOfJoining, CS_Member.DateOfLeaving',
+		undefined,
+		'DateOfLeaving setzt blocked nur, wenn das Datum gesetzt ist und in der Vergangenheit liegt.',
+		'DateOfLeaving sets blocked only when the date is set and lies in the past.',
 	),
 	field('role', 'Rolle', 'Role', STEP_MEMBER, 'overwrite'),
 	field(
@@ -425,28 +430,12 @@ export const BREEDER_ZUECHTER_FIELDS = [
 		'CS_Member.PersonIsAnActiveBreeder',
 	),
 	field(
-		'BreederEmail',
-		'BreederEmail (öffentlich)',
-		'BreederEmail (public)',
-		STEP_MEMBER,
-		'keep',
-		'CS_Member.Email',
-	),
-	field(
 		'cBreederEmail',
 		'cBreederEmail',
 		'cBreederEmail',
 		STEP_MEMBER,
 		'overwrite',
 		'CS_Member.Email',
-	),
-	field(
-		'Phone',
-		'Telefon',
-		'Phone',
-		STEP_MEMBER,
-		'keep',
-		'CS_Member.Phone',
 	),
 	field(
 		'cPhone',
@@ -485,28 +474,12 @@ export const BREEDER_STUD_OWNER_FIELDS = [
 		'CS_Dog.IdOwner',
 	),
 	field(
-		'BreederEmail',
-		'BreederEmail (öffentlich)',
-		'BreederEmail (public)',
-		STEP_STUD,
-		'keep',
-		'CS_Member.Email',
-	),
-	field(
 		'cBreederEmail',
 		'cBreederEmail',
 		'cBreederEmail',
 		STEP_STUD,
 		'overwrite',
 		'CS_Member.Email',
-	),
-	field(
-		'Phone',
-		'Telefon',
-		'Phone',
-		STEP_STUD,
-		'overwrite',
-		'CS_Member.Phone',
 	),
 	field(
 		'cPhone',

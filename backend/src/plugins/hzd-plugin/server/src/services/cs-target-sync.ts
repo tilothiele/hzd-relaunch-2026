@@ -238,14 +238,30 @@ function isMoreThanOneMonthAgo(value: unknown, today = new Date()): boolean {
 	return compareCalendarDate(date, threshold) < 0
 }
 
+function isDateInPast(value: unknown, today = new Date()): boolean {
+	const date = toCalendarDate(value)
+	if (!date) {
+		return false
+	}
+	const current: CalendarDate = {
+		year: today.getFullYear(),
+		month: today.getMonth() + 1,
+		day: today.getDate(),
+	}
+	return compareCalendarDate(date, current) < 0
+}
+
 function isMemberBlocked(
 	member: Record<string, unknown>,
 	isBreeder: boolean,
 ): boolean {
-	if(isBreeder) return true
-	const joinedLongAgo = isMoreThanOneMonthAgo(member.DateOfJoining)
-	const leavingUnset = toCalendarDate(member.DateOfLeaving) === null
-	return ! (joinedLongAgo && leavingUnset)
+	if (isBreeder) {
+		return true
+	}
+	if (isDateInPast(member.DateOfLeaving)) {
+		return true
+	}
+	return !isMoreThanOneMonthAgo(member.DateOfJoining)
 }
 
 function emailRejectionReason(value: unknown): string | null {
@@ -826,8 +842,9 @@ export async function updateUser(
 }
 
 /**
- * Telefonnummer eines CS_Member für das Breeder-Attribut `Phone`.
+ * Telefonnummer eines CS_Member für `cPhone`.
  * Quelle ist ausschliesslich `CS_Member.Phone`.
+ * `Phone` wird daraus nur beim Insert kopiert.
  */
 function phoneFromCsMember(member: Record<string, unknown>): string | null {
 	return truncateOrNull(cell(member.Phone), 50)
@@ -1060,14 +1077,20 @@ function breederFieldsFromMember(
 	}
 	assign(data, 'kennelName', truncateOrNull(cell(member.BreedingStation), 200))
 	assign(data, 'IsActive', parseBoolean(member.PersonIsAnActiveBreeder))
-	const email = parseEmail(member.Email)
-	assign(data, 'BreederEmail', email)
-	assign(data, 'Phone', phone)
 	const address = addressFromCsMember(member)
 	if (address) {
 		data.Address = address
 	}
 	return data
+}
+
+/** Nur beim Insert: öffentliche Kontaktdaten als Kopie von cPhone und cEmail. */
+function copyPublicBreederContact(data: TargetData) {
+	data.Phone = typeof data.cPhone === 'string' ? data.cPhone : null
+	const email = typeof data.cBreederEmail === 'string'
+		? data.cBreederEmail
+		: null
+	data.BreederEmail = email
 }
 
 export async function ensureBreederForCsMember(
@@ -1173,6 +1196,7 @@ export async function ensureBreederForCsMember(
 	}
 	data.cId = cId
 	data.BreederRole = 'B'
+	copyPublicBreederContact(data)
 	if (dryRun) {
 		logPlannedWrite(log, 'Insert', 'Breeder', cId, data, null)
 	}
@@ -1342,12 +1366,11 @@ async function ensureStudDogOwnerGroup(
 }
 
 /**
- * Telefonnummer für das Breeder-Profil eines Deckrüdenbesitzers.
+ * Telefonnummer für `cPhone` eines neuen Deckrüdenbesitzer-Profils.
  *
- * Vorrang hat `CS_Member.Phone`, weil das Attribut `Breeder.Phone`
- * ausschliesslich aus CS befüllt wird. Die Telefonnummer des
- * Benutzerkontos dient nur als Rückfall, wenn kein CS_Member
- * vorhanden ist.
+ * Vorrang hat `CS_Member.Phone`. Die Telefonnummer des Benutzerkontos
+ * dient nur als Rückfall, wenn kein CS_Member vorhanden ist.
+ * `Breeder.Phone` wird daraus nur beim Insert kopiert.
  */
 async function resolveStudDogPhone(
 	ownerCId: number,
@@ -1449,12 +1472,6 @@ export async function updateStudDog(
 		member: ownerId,
 	}
 	assign(data, 'cBreederEmail', email)
-	assign(data, 'BreederEmail', email)
-	assign(data, 'Phone', await resolveStudDogPhone(
-		ownerCId,
-		owner.phone,
-		options?.loadCsMemberPhone,
-	))
 	assign(
 		data,
 		'kennelName',
@@ -1478,6 +1495,13 @@ export async function updateStudDog(
 			return
 		}
 		data.BreederRole = 'S'
+		data.cPhone = await resolveStudDogPhone(
+			ownerCId,
+			owner.phone,
+			options?.loadCsMemberPhone,
+		)
+		data.cBreederEmail = email
+		copyPublicBreederContact(data)
 	} else {
 		const stored = await loadStoredTarget(
 			strapi,
