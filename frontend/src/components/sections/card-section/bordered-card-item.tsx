@@ -56,7 +56,7 @@ export function BorderedCardItem({ card, strapiBaseUrl, theme, isUnread }: Borde
                         style={{
                             color: theme.cardsTextHeadline,
                             fontWeight: isUnread ? 900 : 700,
-                            lineHeight: 1.2,
+                            lineHeight: 1.45,
                             margin: 0
                         }}
                     >

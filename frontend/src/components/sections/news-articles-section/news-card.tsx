@@ -98,7 +98,7 @@ export function NewsCard({ article, strapiBaseUrl, theme, isUnread }: NewsCardPr
                         sx={{
                             color: theme.cardsTextHeadline,
                             fontWeight: 900,
-                            lineHeight: 1.3,
+                            lineHeight: 1.45,
                             fontSize: '1.25rem',
                             mb: 1,
                             '&:hover': {

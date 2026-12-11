@@ -513,7 +513,7 @@ export function AdventCalendarSectionComponent({
 	const heading = (
 		<h2
 			id={titleId}
-			className='relative text-center text-2xl tracking-wide text-[#f4e7c5] sm:text-4xl'
+			className='relative text-center text-2xl leading-[1.45] tracking-wide text-[#f4e7c5] sm:text-4xl sm:leading-[1.3]'
 		>
 			HZD Adventskalender {jahr ?? ''}
 		</h2>
@@ -530,6 +530,7 @@ export function AdventCalendarSectionComponent({
 				backgroundColor={backgroundColor}
 				paddingTop={paddingTop}
 				paddingBottom={paddingBottom}
+				spacingRole='stage'
 			>
 				<div className='relative w-full'>
 					<NightSky />
@@ -577,6 +578,7 @@ export function AdventCalendarSectionComponent({
 			backgroundColor={backgroundColor}
 			paddingTop={paddingTop}
 			paddingBottom={paddingBottom}
+			spacingRole='stage'
 		>
 			<div className='relative w-full'>
 				<NightSky />

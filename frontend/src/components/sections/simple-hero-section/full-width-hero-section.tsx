@@ -47,6 +47,7 @@ export function FullWidthHeroSectionComponent({
             id={section.HeroAnchor || undefined}
             paddingTop="0"
             paddingBottom="0"
+            spacingRole="stage"
         >
             <div
                 ref={elementRef}
@@ -98,7 +99,7 @@ export function FullWidthHeroSectionComponent({
                 <div className="container relative z-20 mx-auto px-6 pb-11 md:px-12 lg:pb-20">
                     <div className="mx-auto flex max-w-4xl flex-col items-center text-center" style={{ color: 'var(--color-backdrop-gradient-text)' }}>
                         {headline ? (
-                            <h1 className="mb-6 text-4xl font-bold leading-tight md:text-5xl lg:text-7xl" style={{ color: 'inherit' }}>
+                            <h1 className="mb-6 text-4xl font-bold leading-[1.3] md:text-5xl md:leading-[1.25] lg:text-7xl lg:leading-[1.2]" style={{ color: 'inherit' }}>
                                 {headline}
                             </h1>
                         ) : null}

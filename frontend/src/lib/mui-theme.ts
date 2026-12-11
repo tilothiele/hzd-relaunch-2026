@@ -18,6 +18,7 @@ export const muiTheme = createTheme({
 				'Roboto',
 				'serif',
 			].join(','),
+			lineHeight: 1.45,
 		},
 		h2: {
 			fontFamily: [
@@ -25,6 +26,7 @@ export const muiTheme = createTheme({
 				'Roboto',
 				'serif',
 			].join(','),
+			lineHeight: 1.45,
 		},
 		h3: {
 			fontFamily: [
@@ -32,6 +34,7 @@ export const muiTheme = createTheme({
 				'Roboto',
 				'serif',
 			].join(','),
+			lineHeight: 1.45,
 		},
 		h4: {
 			fontFamily: [
@@ -39,6 +42,7 @@ export const muiTheme = createTheme({
 				'Roboto',
 				'serif',
 			].join(','),
+			lineHeight: 1.45,
 		},
 		h5: {
 			fontFamily: [
@@ -46,6 +50,7 @@ export const muiTheme = createTheme({
 				'Roboto',
 				'serif',
 			].join(','),
+			lineHeight: 1.45,
 		},
 		h6: {
 			fontFamily: [
@@ -53,6 +58,7 @@ export const muiTheme = createTheme({
 				'Roboto',
 				'serif',
 			].join(','),
+			lineHeight: 1.45,
 		},
 	},
 })

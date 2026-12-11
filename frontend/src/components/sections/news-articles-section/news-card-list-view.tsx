@@ -96,7 +96,7 @@ export function NewsCardListView({ article, strapiBaseUrl, theme, isUnread }: Ne
                         sx={{
                             color: theme.cardsTextHeadline,
                             fontWeight: 800,
-                            lineHeight: 1.2,
+                            lineHeight: 1.45,
                             mb: 1,
                             fontSize: '1.1rem'
                         }}

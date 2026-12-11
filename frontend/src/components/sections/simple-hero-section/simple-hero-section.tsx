@@ -93,6 +93,7 @@ export function SimpleHeroSectionComponent({
                 backgroundColor="#ffffff"
                 paddingTop="0"
                 paddingBottom="0"
+                spacingRole="stage"
             >
                 <div
                     ref={elementRef}
@@ -134,7 +135,7 @@ export function SimpleHeroSectionComponent({
                     <div className="mx-auto flex max-w-4xl flex-col items-center px-6 py-10 text-center md:px-12 md:py-14 lg:py-16">
                         {headline ? (
                             <h1
-                                className="mb-0 text-4xl font-bold leading-tight md:text-5xl lg:text-6xl"
+                                className="mb-0 text-4xl font-bold leading-[1.3] md:text-5xl md:leading-[1.25] lg:text-6xl"
                                 style={{ color: theme.headlineColor }}
                             >
                                 {headline}
@@ -170,6 +171,7 @@ export function SimpleHeroSectionComponent({
             backgroundColor='#ffffff'
             paddingTop='0'
             paddingBottom='0'
+            spacingRole='stage'
         >
             <div
                 ref={elementRef}
@@ -206,7 +208,7 @@ export function SimpleHeroSectionComponent({
                     <div className="max-w-xl">
 
                         {headline ? (
-                            <h1 className="mb-2 text-4xl line-height-1.1 font-bold leading-tight md:text-5xl lg:text-6xl" style={{ color: theme.headlineColor }}>
+                            <h1 className="mb-2 text-4xl font-bold leading-[1.3] md:text-5xl md:leading-[1.25] lg:text-6xl" style={{ color: theme.headlineColor }}>
                                 {headline}
                             </h1>
                         ) : null}

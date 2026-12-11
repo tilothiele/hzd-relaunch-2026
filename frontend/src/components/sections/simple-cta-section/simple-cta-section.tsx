@@ -43,6 +43,7 @@ export function SimpleCtaSectionComponent({
 			variant='full-width'
 			id={section.SimpleCtaAnchor || undefined}
 			backgroundColor={backgroundColor}
+			spacingRole='stage'
 		>
 			<Box
 				sx={{
