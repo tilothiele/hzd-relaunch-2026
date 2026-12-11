@@ -24,6 +24,7 @@ export function proxy(request: NextRequest) {
 		|| pathname === '/og-mitgliedsantrag'
 		|| pathname === '/sepa-lastschriftmandat'
 		|| pathname === '/ausschreibung-hzd-koerung'
+		|| pathname === '/ausschreibungen-hzd-ausstellung'
 		|| pathname === '/antrag-bestaetigung'
 		|| pathname === '/verify-email'
 		|| pathname.startsWith('/_next')

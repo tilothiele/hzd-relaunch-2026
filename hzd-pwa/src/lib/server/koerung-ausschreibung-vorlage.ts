@@ -20,6 +20,11 @@ const KOERUNG_LEER_MELDUNG =
   'Keine Vorlage für die HZD-Körung-Ausschreibung hinterlegt ' +
   '(Strapi > PWA Settings > VorlageAusschreibungKoerung ist leer).';
 
+const AUSSTELLUNG_MEDIA_ATTRIBUT = 'VorlageAusschreibungAusstellung';
+const AUSSTELLUNG_LEER_MELDUNG =
+  'Keine Vorlage für die HZD-Ausstellung-Ausschreibung hinterlegt ' +
+  '(Strapi > PWA Settings > VorlageAusschreibungAusstellung ist leer).';
+
 /** Die Vorlage selbst fehlt/einlesen nicht möglich (unabhängig von Berechtigungen). */
 export class VorlageFehltError extends Error {
   constructor(meldung: string) {
@@ -174,6 +179,20 @@ export async function ladeVorlageKoerungAusschreibung(
   return ladePwaSettingVorlage(
     KOERUNG_MEDIA_ATTRIBUT,
     KOERUNG_LEER_MELDUNG,
+    userJwt,
+  );
+}
+
+/**
+ * Lädt die DOCX-Vorlage der HZD-Ausstellung-Ausschreibung
+ * (PWA Settings > VorlageAusschreibungAusstellung).
+ */
+export async function ladeVorlageAusstellungAusschreibung(
+  userJwt: string | null = null,
+): Promise<Buffer> {
+  return ladePwaSettingVorlage(
+    AUSSTELLUNG_MEDIA_ATTRIBUT,
+    AUSSTELLUNG_LEER_MELDUNG,
     userJwt,
   );
 }

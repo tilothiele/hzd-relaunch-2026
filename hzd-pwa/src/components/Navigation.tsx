@@ -22,6 +22,10 @@ const sonderleiterItems: NavLink[] = [
         name: "Ausschreibung HZD-Körung",
         href: "/ausschreibung-hzd-koerung",
     },
+    {
+        name: "Ausschreibung HZD-Ausstellung",
+        href: "/ausschreibungen-hzd-ausstellung",
+    },
 ];
 
 const interneFormularItems: NavLink[] = [
