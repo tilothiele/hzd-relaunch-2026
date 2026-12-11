@@ -2896,12 +2896,16 @@ export interface PluginStrapiIdentityMfaToken
       Schema.Attribute.Private;
     digits: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<6>;
     enabled: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    failed_attempts: Schema.Attribute.Integer &
+      Schema.Attribute.Private &
+      Schema.Attribute.DefaultTo<0>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
       'plugin::strapi-identity.mfa-token'
     > &
       Schema.Attribute.Private;
+    locked_until: Schema.Attribute.BigInteger & Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
     recovery_codes: Schema.Attribute.JSON & Schema.Attribute.Private;
     secret: Schema.Attribute.String & Schema.Attribute.Private;
