@@ -1968,6 +1968,9 @@ export interface ApiPwaSettingPwaSetting extends Struct.SingleTypeSchema {
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    VorlageAusschreibungAusstellung: Schema.Attribute.Media<
+      'images' | 'files' | 'videos' | 'audios'
+    >;
     VorlageAusschreibungKoerung: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios'
     >;
