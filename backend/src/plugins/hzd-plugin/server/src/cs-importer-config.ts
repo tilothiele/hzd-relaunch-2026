@@ -18,6 +18,7 @@
  *
  * `breeder.zuechter` (Rolle B) schreibt „Verarbeite CS_Member“.
  * `breeder.deckruedenbesitzer` (Rolle S) schreibt „Aktualisiere Deckrüden“.
+ * Besitzer ist die Relation `dog.owner`, sonst der Benutzer zu `Dog.cOwnerId`.
  * Dieselbe cId darf beide Rollen haben. Gibt es beide, aktualisiert
  * „Verarbeite CS_Member“ den Züchter.
  * Ist das einzige Profil Rolle S, schreibt „Verarbeite CS_Member“ nur

@@ -1349,7 +1349,7 @@ async function import_strapi_daten(
 		if (steps.studDogs) {
 			job.phase = 'studDogs'
 			log(
-				'Aktualisiere Deckrüden: Feldkonfiguration breeder.deckruedenbesitzer, user.publishMyData und user.deckrueden_info',
+				'Aktualisiere Deckrüden: Besitzer aus dog.owner, sonst Dog.cOwnerId. Feldkonfiguration breeder.deckruedenbesitzer, user.publishMyData und user.deckrueden_info',
 			)
 			const loadCsMemberPhone = createCsMemberPhoneLookup(
 				strapi,

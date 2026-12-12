@@ -1436,6 +1436,92 @@ async function linkDeckruedenInfo(
 	})
 }
 
+const STUD_OWNER_FIELDS = [
+	'id',
+	'documentId',
+	'cId',
+	'firstName',
+	'lastName',
+	'address1',
+	'zip',
+	'city',
+	'countryCode',
+	'cEmail',
+	'phone',
+]
+
+async function loadStudOwner(
+	strapi: Core.Strapi,
+	where: Record<string, unknown>,
+) {
+	const owner = await strapi.db.query(USER_UID).findOne({
+		where,
+		select: STUD_OWNER_FIELDS,
+		populate: {
+			user_groups: {
+				select: ['key'],
+			},
+		},
+	}) as Record<string, unknown> | null
+	return owner
+}
+
+/**
+ * Besitzer eines Deckrüden.
+ * Zuerst die Relation `dog.owner`, sonst der Benutzer zu `Dog.cOwnerId`.
+ */
+async function resolveStudDogOwner(
+	strapi: Core.Strapi,
+	dog: Record<string, unknown>,
+	log: (line: string) => void,
+	dogLabel: string,
+) {
+	const dogCId = parseInteger(dog.cId)
+	const dogWhere = typeof dog.id === 'number'
+		? { id: dog.id }
+		: dogCId === null
+			? null
+			: { cId: dogCId }
+	let relationOwner: Record<string, unknown> | null = null
+	if (dogWhere) {
+		const storedDog = await strapi.db.query(DOG_UID).findOne({
+			where: dogWhere,
+			select: ['id'],
+			populate: {
+				owner: { select: ['id'] },
+			},
+		}) as { owner?: { id?: number } | null } | null
+		const relationId = typeof storedDog?.owner?.id === 'number'
+			? storedDog.owner.id
+			: null
+		if (relationId !== null) {
+			relationOwner = await loadStudOwner(strapi, { id: relationId })
+		}
+	}
+
+	const fieldOwnerCId = parseInteger(dog.cOwnerId)
+	const relationCId = parseInteger(relationOwner?.cId)
+	if (relationOwner && relationCId !== null) {
+		if (fieldOwnerCId !== null && fieldOwnerCId !== relationCId) {
+			log(
+				`Deckrüde${dogLabel}: Besitzer-Relation cId=${relationCId}, cOwnerId=${fieldOwnerCId}, Profil für die Relation`,
+			)
+		}
+		return relationOwner
+	}
+
+	if (fieldOwnerCId === null) {
+		log(`Deckrüde${dogLabel} ohne Besitzer, Update übersprungen`)
+		return null
+	}
+	const owner = await loadStudOwner(strapi, { cId: fieldOwnerCId })
+	if (!owner || typeof owner.id !== 'number') {
+		log(`Deckrüde${dogLabel}: Besitzer cId=${fieldOwnerCId} nicht gefunden`)
+		return null
+	}
+	return owner
+}
+
 export async function updateStudDog(
 	strapi: Core.Strapi,
 	dog: Record<string, unknown>,
@@ -1447,37 +1533,11 @@ export async function updateStudDog(
 	},
 ) {
 	const dogId = parseInteger(dog.cId)
-	const ownerCId = parseInteger(dog.cOwnerId)
 	const dogLabel = dogId === null ? '' : ` cId=${dogId}`
-	if (ownerCId === null) {
-		log(`Deckrüde${dogLabel} ohne Besitzer, Update übersprungen`)
-		return
-	}
-
-	const owner = await strapi.db.query(USER_UID).findOne({
-		where: { cId: ownerCId },
-		select: [
-			'id',
-			'documentId',
-			'cId',
-			'firstName',
-			'lastName',
-			'address1',
-			'zip',
-			'city',
-			'countryCode',
-			'cEmail',
-			'phone',
-		],
-		populate: {
-			user_groups: {
-				select: ['key'],
-			},
-		},
-	}) as Record<string, unknown> | null
+	const owner = await resolveStudDogOwner(strapi, dog, log, dogLabel)
 	const ownerId = typeof owner?.id === 'number' ? owner.id : null
-	if (!owner || ownerId === null) {
-		log(`Deckrüde${dogLabel}: Besitzer cId=${ownerCId} nicht gefunden`)
+	const ownerCId = parseInteger(owner?.cId)
+	if (!owner || ownerId === null || ownerCId === null) {
 		return
 	}
 
