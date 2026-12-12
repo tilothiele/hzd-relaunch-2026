@@ -219,13 +219,10 @@ async function resolveDogs(
 
 	strapi.log.debug('[resolveDogs] querying dogs for breeder.id=' + breeder.id + ', member.id=' + breeder.member.id + ', cId=' + breeder.member.cId)
 
-	// Probiere beide IDs: erst cId, dann member.id
-	const cOwnerId = breeder.member.cId ?? breeder.member.id
-
 	const dogs = await strapi.db.query('plugin::hzd-plugin.dog').findMany({
 		where: {
 			sex: 'M',
-			cOwnerId: cOwnerId,
+			owner: { id: breeder.member.id },
 		},
 		select: ['documentId', 'sex'],
 		populate: {

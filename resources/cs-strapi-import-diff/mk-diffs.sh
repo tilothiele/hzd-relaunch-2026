@@ -1,7 +1,7 @@
 #/bin/bash
 
 
-DIR=20261204
+DIR=20261212
 
 echo dogs
 python ./python-diff.py pre-20261204/dogs.csv $DIR/dogs.csv dogs-diff.html

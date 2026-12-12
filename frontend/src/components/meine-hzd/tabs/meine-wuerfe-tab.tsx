@@ -117,7 +117,7 @@ export function MeineWuerfeTab({
 				const data = await searchDogsGeneric({
 					filters: {
 						sex: { eq: 'F' },
-						cOwnerId: { in: ownerCIds },
+						owner: { cId: { in: ownerCIds } },
 						cFertile: { eq: true },
 					},
                     pagination: { pageSize: 100 },

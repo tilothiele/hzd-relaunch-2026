@@ -125,9 +125,7 @@ export function resolveOwnerMemberCIds(breeder: Breeder): number[] {
 }
 
 /**
- * Besitzer-cIds für die öffentliche Zuchthunde-Liste.
- * Hündinnen und Rüden hängen oft am Zwinger-cId, nicht an den Personen
- * in owner_members.
+ * cIds der Benutzer in dog.owner für die öffentliche Zuchthunde-Liste.
  */
 export function resolveBreederDogOwnerCIds(breeder: Breeder): number[] {
 	const ids = new Set(resolveOwnerMemberCIds(breeder))

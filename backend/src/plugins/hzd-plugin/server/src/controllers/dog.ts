@@ -391,7 +391,7 @@ const toFilterConditions = async (
 				: NaN
 
 	if (ownerCIds.length > 0) {
-		conditions.push({ cOwnerId: { $in: ownerCIds } })
+		conditions.push({ owner: { cId: { $in: ownerCIds } } })
 	} else if (Number.isFinite(cBreederId)) {
 		conditions.push({ cBreederId: { $eq: cBreederId } })
 	} else {

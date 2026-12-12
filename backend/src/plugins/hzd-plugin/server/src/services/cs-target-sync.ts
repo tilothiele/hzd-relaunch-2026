@@ -1470,8 +1470,7 @@ async function loadStudOwner(
 }
 
 /**
- * Besitzer eines Deckrüden.
- * Zuerst die Relation `dog.owner`, sonst der Benutzer zu `Dog.cOwnerId`.
+ * Besitzer eines Deckrüden ist ausschließlich die Relation `dog.owner`.
  */
 async function resolveStudDogOwner(
 	strapi: Core.Strapi,
@@ -1502,27 +1501,12 @@ async function resolveStudDogOwner(
 		}
 	}
 
-	const fieldOwnerCId = parseInteger(dog.cOwnerId)
 	const relationCId = parseInteger(relationOwner?.cId)
-	if (relationOwner && relationCId !== null) {
-		if (fieldOwnerCId !== null && fieldOwnerCId !== relationCId) {
-			log(
-				`Deckrüde${dogLabel}: Besitzer-Relation cId=${relationCId}, cOwnerId=${fieldOwnerCId}, Profil für die Relation`,
-			)
-		}
-		return relationOwner
-	}
-
-	if (fieldOwnerCId === null) {
-		log(`Deckrüde${dogLabel} ohne Besitzer, Update übersprungen`)
+	if (!relationOwner || relationCId === null) {
+		log(`Deckrüde${dogLabel} ohne Besitzer-Relation, Update übersprungen`)
 		return null
 	}
-	const owner = await loadStudOwner(strapi, { cId: fieldOwnerCId })
-	if (!owner || typeof owner.id !== 'number') {
-		log(`Deckrüde${dogLabel}: Besitzer cId=${fieldOwnerCId} nicht gefunden`)
-		return null
-	}
-	return owner
+	return relationOwner
 }
 
 export async function updateStudDog(
