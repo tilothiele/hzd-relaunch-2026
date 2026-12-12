@@ -699,7 +699,7 @@ const ChromosoftImportPanel = () => {
     studDogs: formatMessage({
       id: getTranslation('chromosoft.import.studDogsHint'),
       defaultMessage:
-        'Aktualisiert Deckrüden-Profile fruchtbarer Rüden anhand des Besitzers. Bei „Fixe Gruppen“ kommt der Besitzer in die Gruppe dr-besitzer.',
+        'Aktualisiert Deckrüden-Profile fruchtbarer Rüden anhand des Besitzers. Ein Breeder mit Rolle S wird auch angelegt, wenn für dieselbe cId schon ein Züchter (Rolle B) existiert. Bei „Fixe Gruppen“ kommt der Besitzer in die Gruppe dr-besitzer.',
     }),
     breeders: formatMessage({
       id: getTranslation('chromosoft.import.breedersHint'),

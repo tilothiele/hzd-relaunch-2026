@@ -25,6 +25,178 @@ async function setMissingBreederRoles(strapi: Core.Strapi) {
 	}
 }
 
+function queryRows(result: unknown): Array<Record<string, unknown>> {
+	if (Array.isArray(result)) {
+		if (result.length > 0 && Array.isArray(result[0])) {
+			return result[0] as Array<Record<string, unknown>>;
+		}
+		return result as Array<Record<string, unknown>>;
+	}
+	if (result && typeof result === 'object' && 'rows' in result) {
+		const rows = (result as { rows?: unknown }).rows;
+		if (Array.isArray(rows)) {
+			return rows as Array<Record<string, unknown>>;
+		}
+	}
+	return [];
+}
+
+function isSqlIdentifier(value: string): boolean {
+	return /^[A-Za-z_][A-Za-z0-9_]*$/.test(value);
+}
+
+/**
+ * Breeder.cId ist die Personen-ID und darf je Rolle einmal vorkommen
+ * (Züchter B und Deckrüdenbesitzer S). Der alte Unique-Index auf c_id
+ * allein wird entfernt.
+ */
+async function allowBreederCIdPerRole(strapi: Core.Strapi) {
+	const knex = strapi.db.connection;
+	const hasTable = await knex.schema.hasTable('breeders');
+	if (!hasTable) {
+		return;
+	}
+	const hasCId = await knex.schema.hasColumn('breeders', 'c_id');
+	const hasRole = await knex.schema.hasColumn('breeders', 'breeder_role');
+	if (!hasCId || !hasRole) {
+		return;
+	}
+
+	const client = String(knex.client.config.client ?? '');
+	const indexName = 'breeders_c_id_breeder_role_unique';
+
+	if (client.includes('pg') || client === 'postgres') {
+		const constraints = queryRows(await knex.raw(`
+			SELECT con.conname AS name
+			FROM pg_constraint con
+			JOIN pg_class rel ON rel.oid = con.conrelid
+			JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace
+			JOIN pg_attribute att
+				ON att.attrelid = rel.oid
+				AND att.attnum = ANY (con.conkey)
+			WHERE nsp.nspname = current_schema()
+				AND rel.relname = 'breeders'
+				AND con.contype = 'u'
+				AND array_length(con.conkey, 1) = 1
+				AND att.attname = 'c_id'
+		`));
+		for (const row of constraints) {
+			const name = typeof row.name === 'string' ? row.name : '';
+			if (!isSqlIdentifier(name)) {
+				continue;
+			}
+			await knex.raw('ALTER TABLE ?? DROP CONSTRAINT IF EXISTS ??', ['breeders', name]);
+			strapi.log.info(`[Bootstrap] Unique-Constraint ${name} auf breeders.c_id entfernt`);
+		}
+		const indexes = queryRows(await knex.raw(`
+			SELECT ic.relname AS name
+			FROM pg_index i
+			JOIN pg_class ic ON ic.oid = i.indexrelid
+			JOIN pg_class tc ON tc.oid = i.indrelid
+			JOIN pg_namespace nsp ON nsp.oid = tc.relnamespace
+			JOIN pg_attribute a
+				ON a.attrelid = tc.oid
+				AND a.attnum = ANY (i.indkey)
+			LEFT JOIN pg_constraint con ON con.conindid = i.indexrelid
+			WHERE nsp.nspname = current_schema()
+				AND tc.relname = 'breeders'
+				AND i.indisunique
+				AND array_length(i.indkey, 1) = 1
+				AND a.attname = 'c_id'
+				AND con.oid IS NULL
+		`));
+		for (const row of indexes) {
+			const name = typeof row.name === 'string' ? row.name : '';
+			if (!isSqlIdentifier(name)) {
+				continue;
+			}
+			await knex.raw('DROP INDEX IF EXISTS ??', [name]);
+			strapi.log.info(`[Bootstrap] Unique-Index ${name} auf breeders.c_id entfernt`);
+		}
+		const existing = queryRows(await knex.raw(
+			`SELECT 1 AS found
+			FROM pg_indexes
+			WHERE schemaname = current_schema()
+				AND indexname = ?`,
+			[indexName],
+		));
+		if (existing.length === 0) {
+			await knex.schema.alterTable('breeders', (table) => {
+				table.unique(['c_id', 'breeder_role'], { indexName });
+			});
+			strapi.log.info(`[Bootstrap] Unique-Index ${indexName} angelegt`);
+		}
+		return;
+	}
+
+	if (client.includes('mysql')) {
+		const indexes = queryRows(await knex.raw(`
+			SELECT INDEX_NAME AS name
+			FROM information_schema.STATISTICS
+			WHERE TABLE_SCHEMA = DATABASE()
+				AND TABLE_NAME = 'breeders'
+				AND NON_UNIQUE = 0
+				AND INDEX_NAME <> 'PRIMARY'
+			GROUP BY INDEX_NAME
+			HAVING COUNT(*) = 1
+				AND SUM(CASE WHEN COLUMN_NAME = 'c_id' THEN 1 ELSE 0 END) = 1
+		`));
+		for (const row of indexes) {
+			const name = typeof row.name === 'string' ? row.name : '';
+			if (!isSqlIdentifier(name)) {
+				continue;
+			}
+			await knex.raw('ALTER TABLE ?? DROP INDEX ??', ['breeders', name]);
+			strapi.log.info(`[Bootstrap] Unique-Index ${name} auf breeders.c_id entfernt`);
+		}
+		const existing = queryRows(await knex.raw(`
+			SELECT INDEX_NAME AS name
+			FROM information_schema.STATISTICS
+			WHERE TABLE_SCHEMA = DATABASE()
+				AND TABLE_NAME = 'breeders'
+				AND INDEX_NAME = ?
+			LIMIT 1
+		`, [indexName]));
+		if (existing.length === 0) {
+			await knex.schema.alterTable('breeders', (table) => {
+				table.unique(['c_id', 'breeder_role'], { indexName });
+			});
+			strapi.log.info(`[Bootstrap] Unique-Index ${indexName} angelegt`);
+		}
+		return;
+	}
+
+	if (client.includes('sqlite')) {
+		const listed = queryRows(await knex.raw('PRAGMA index_list(breeders)'));
+		for (const index of listed) {
+			if (Number(index.unique) !== 1) {
+				continue;
+			}
+			const name = typeof index.name === 'string' ? index.name : '';
+			if (!isSqlIdentifier(name) || name.startsWith('sqlite_')) {
+				continue;
+			}
+			const columns = queryRows(await knex.raw(`PRAGMA index_info('${name}')`));
+			const onlyCId = columns.length === 1 && columns[0]?.name === 'c_id';
+			if (!onlyCId) {
+				continue;
+			}
+			await knex.raw('DROP INDEX IF EXISTS ??', [name]);
+			strapi.log.info(`[Bootstrap] Unique-Index ${name} auf breeders.c_id entfernt`);
+		}
+		const existing = queryRows(await knex.raw(
+			'SELECT name FROM sqlite_master WHERE type = ? AND name = ?',
+			['index', indexName],
+		));
+		if (existing.length === 0) {
+			await knex.schema.alterTable('breeders', (table) => {
+				table.unique(['c_id', 'breeder_role'], { indexName });
+			});
+			strapi.log.info(`[Bootstrap] Unique-Index ${indexName} angelegt`);
+		}
+	}
+}
+
 export default {
 	register({ strapi }: { strapi: Core.Strapi }) {
 		strapi.documents.use(async (context, next) => {
@@ -107,6 +279,14 @@ export default {
 		);
 
 		await setMissingBreederRoles(strapi);
+		try {
+			await allowBreederCIdPerRole(strapi);
+		} catch (error) {
+			strapi.log.error(
+				'[Bootstrap] Unique-Index auf breeders.c_id konnte nicht angepasst werden',
+				error,
+			);
+		}
 
 		const searchCron = process.env.SEARCH_REINDEX_CRON || '0 3 * * *';
 		if (isSearchEnabled()) {

@@ -55,7 +55,7 @@
     },
     "cId": {
       "type": "integer",
-      "unique": true
+      "unique": false
     },
     "avatar": {
       "type": "media",

@@ -346,7 +346,7 @@ const controller = () => ({
 				const existingBreeder = await strapi.db
 					.query('plugin::hzd-plugin.breeder')
 					.findOne({
-						where: { cId: cu.cId },
+						where: { cId: cu.cId, BreederRole: 'B' },
 						select: ['id'],
 					})
 

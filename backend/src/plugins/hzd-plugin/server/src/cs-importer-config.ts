@@ -18,7 +18,9 @@
  *
  * `breeder.zuechter` (Rolle B) schreibt „Verarbeite CS_Member“.
  * `breeder.deckruedenbesitzer` (Rolle S) schreibt „Aktualisiere Deckrüden“.
- * Hat ein Breeder schon Rolle S, schreibt „Verarbeite CS_Member“ nur
+ * Dieselbe cId darf beide Rollen haben. Gibt es beide, aktualisiert
+ * „Verarbeite CS_Member“ den Züchter.
+ * Ist das einzige Profil Rolle S, schreibt „Verarbeite CS_Member“ nur
  * `cPhone` und `cBreederEmail` mit der Deckrüdenbesitzer-Konfiguration.
  * `Phone` und `BreederEmail` sind nicht konfigurierbar. Sie werden nur
  * beim Insert geschrieben, als Kopie von `cPhone` bzw. `cEmail`.

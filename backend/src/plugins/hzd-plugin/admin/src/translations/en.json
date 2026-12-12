@@ -44,7 +44,7 @@
   "hzd-plugin.chromosoft.import.membersProcessed": "Processed: {time}",
   "hzd-plugin.chromosoft.import.dogsProcessed": "Processed: {time}",
   "hzd-plugin.chromosoft.import.studDogs": "Update stud dogs",
-  "hzd-plugin.chromosoft.import.studDogsHint": "Updates stud-dog profiles of fertile males from their owner. With \"Fix groups\" the owner is added to the dr-besitzer group.",
+  "hzd-plugin.chromosoft.import.studDogsHint": "Updates stud-dog profiles of fertile males from their owner. A breeder with role S is created even when a breeder with role B already uses the same cId. With \"Fix groups\" the owner is added to the dr-besitzer group.",
   "hzd-plugin.chromosoft.import.breeders": "Update breeders",
   "hzd-plugin.chromosoft.import.breedersHint": "With \"Fix groups\", owner members of breeders (role B) join the zuechter group and owner members of stud dogs (role S) join the dr-besitzer group.",
   "hzd-plugin.chromosoft.import.fixedUsersHint": "Sets publishMyData for every owner member. With \"Fix groups\", adds them to the breeder group unless CS_Member.PersonIsABreeder is true.",

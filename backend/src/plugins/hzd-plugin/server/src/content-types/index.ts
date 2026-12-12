@@ -30,7 +30,11 @@ async function findBreederIdByCId(cId: number | undefined | null) {
 		return undefined
 	}
 
-	const breederEntry = await strapi.db.query('plugin::hzd-plugin.breeder').findOne({
+	const preferred = await strapi.db.query('plugin::hzd-plugin.breeder').findOne({
+		where: { cId, BreederRole: 'B' },
+		select: ['id'],
+	})
+	const breederEntry = preferred ?? await strapi.db.query('plugin::hzd-plugin.breeder').findOne({
 		where: { cId },
 		select: ['id'],
 	})

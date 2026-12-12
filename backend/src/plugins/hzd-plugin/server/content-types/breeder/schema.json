@@ -44,7 +44,7 @@
     },
     "cId": {
       "type": "integer",
-      "unique": true
+      "unique": false
     },
     "member": {
       "type": "relation",

@@ -115,8 +115,13 @@ const enrichDogWithBreeder = async (
 	let breeder = breedersByCId.get(cBreederId)
 	if (!breeder) {
 		breeder = await strapi.db.query('plugin::hzd-plugin.breeder').findOne({
-			where: { cId: cBreederId },
+			where: { cId: cBreederId, BreederRole: 'B' },
 		})
+		if (!breeder) {
+			breeder = await strapi.db.query('plugin::hzd-plugin.breeder').findOne({
+				where: { cId: cBreederId },
+			})
+		}
 		if (breeder) {
 			breedersByCId.set(cBreederId, breeder)
 		}

@@ -935,8 +935,9 @@ export interface BreederRecord {
 }
 
 /**
- * Lädt alle Züchter mit cId, damit der CS_Member-Import nicht für
+ * Lädt Züchter mit cId, damit der CS_Member-Import nicht für
  * jeden Datensatz eine eigene Datenbankabfrage benötigt.
+ * Gibt es zu einer cId Rolle B und Rolle S, liegt B in der Map.
  */
 export async function loadBreedersByCId(
 	strapi: Core.Strapi,
@@ -973,7 +974,13 @@ export async function loadBreedersByCId(
 		if (typeof breeder.cId !== 'number') {
 			continue
 		}
-		byCId.set(breeder.cId, breederRecordFromRow(breeder))
+		const next = breederRecordFromRow(breeder)
+		const current = byCId.get(breeder.cId)
+		// Dieselbe cId darf Rolle B und Rolle S haben. Der Member-Import
+		// pflegt den Züchter, deshalb gewinnt B.
+		if (!current || (current.role !== 'B' && next.role === 'B')) {
+			byCId.set(breeder.cId, next)
+		}
 	}
 	return byCId
 }
@@ -1111,7 +1118,7 @@ export async function ensureBreederForCsMember(
 	const phone = phoneFromCsMember(member)
 	const cached = breedersByCId?.get(cId)
 	const existing = cached
-		?? (breedersByCId ? null : await findByCId(strapi, BREEDER_UID, cId))
+		?? (breedersByCId ? null : await findBreederForMemberUpdate(strapi, cId))
 	const data = breederFieldsFromMember(member, phone)
 	const rawEmail = cell(member.Email)
 	const emailReason = emailRejectionReason(member.Email)
@@ -1307,6 +1314,21 @@ async function findBreederByRole(
 	return found ?? null
 }
 
+/**
+ * Züchter (Rolle B) derselben cId, sonst das einzige vorhandene Profil.
+ * Rolle S bleibt für den Deckrüden-Schritt zuständig.
+ */
+async function findBreederForMemberUpdate(
+	strapi: Core.Strapi,
+	cId: number,
+) {
+	const breeder = await findBreederByRole(strapi, cId, 'B')
+	if (breeder) {
+		return breeder
+	}
+	return findByCId(strapi, BREEDER_UID, cId)
+}
+
 function relationKeys(value: unknown): string[] {
 	if (!Array.isArray(value)) {
 		return []
@@ -1484,16 +1506,6 @@ export async function updateStudDog(
 
 	const existing = await findBreederByRole(strapi, ownerCId, 'S')
 	if (!existing) {
-		const other = await strapi.db.query(BREEDER_UID).findOne({
-			where: { cId: ownerCId },
-			select: ['id', 'BreederRole'],
-		}) as { BreederRole?: string } | null
-		if (other) {
-			log(
-				`Deckrüde${dogLabel}: Besitzer cId=${ownerCId} hat bereits Rolle ${other.BreederRole ?? '?'}, Profil nicht angelegt`,
-			)
-			return
-		}
 		data.BreederRole = 'S'
 		data.cPhone = await resolveStudDogPhone(
 			ownerCId,
