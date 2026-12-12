@@ -142,8 +142,8 @@ export const USER_IMPORT_FIELDS = [
 		'overwrite',
 		'CS_Member.PersonIsABreeder, CS_Member.DateOfJoining, CS_Member.DateOfLeaving',
 		undefined,
-		'DateOfLeaving setzt blocked nur, wenn das Datum gesetzt ist und in der Vergangenheit liegt.',
-		'DateOfLeaving sets blocked only when the date is set and lies in the past.',
+		'DateOfLeaving setzt blocked nur, wenn das Datum gesetzt ist und in der Vergangenheit liegt. Ein leeres DateOfJoining setzt blocked nicht.',
+		'DateOfLeaving sets blocked only when the date is set and lies in the past. An empty DateOfJoining does not set blocked.',
 	),
 	field('role', 'Rolle', 'Role', STEP_MEMBER, 'overwrite'),
 	field(

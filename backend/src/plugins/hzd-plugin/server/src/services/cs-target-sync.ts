@@ -261,6 +261,9 @@ function isMemberBlocked(
 	if (isDateInPast(member.DateOfLeaving)) {
 		return true
 	}
+	if (!toCalendarDate(member.DateOfJoining)) {
+		return false
+	}
 	return !isMoreThanOneMonthAgo(member.DateOfJoining)
 }
 
