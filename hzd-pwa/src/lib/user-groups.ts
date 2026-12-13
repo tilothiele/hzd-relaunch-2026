@@ -1,7 +1,7 @@
 import type { AuthUser } from '@/types/auth-user'
 
 const TIK_GROUP_KEY = 'tik'
-const SONDERLEITER_GROUP_KEY = 'sonderleiter'
+const VERANSTALTUNG_ORGA_GROUP_KEY = 'orga'
 
 function readGroupKey(group: unknown): string {
 	if (!group || typeof group !== 'object') {
@@ -61,5 +61,5 @@ export function isTik(user: AuthUser | null | undefined): boolean {
 }
 
 export function isSonderleiter(user: AuthUser | null | undefined): boolean {
-	return belongsToGroup(user, SONDERLEITER_GROUP_KEY)
+	return belongsToGroup(user, VERANSTALTUNG_ORGA_GROUP_KEY)
 }

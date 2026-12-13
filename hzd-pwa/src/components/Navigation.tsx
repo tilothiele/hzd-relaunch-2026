@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { isSonderleiter } from "@/lib/user-groups";
+import { isSonderleiter as isVeranstaltungOrga } from "@/lib/user-groups";
 import { isRouteHidden } from "@/lib/staging";
 
 type NavLink = {
@@ -17,7 +17,7 @@ const formularItems: NavLink[] = [
     { name: "SEPA-Lastschriftmandat", href: "/sepa-lastschriftmandat" },
 ];
 
-const sonderleiterItems: NavLink[] = [
+const veranstaltungOrgaItems: NavLink[] = [
     {
         name: "Ausschreibung HZD-Körung",
         href: "/ausschreibung-hzd-koerung",
@@ -53,7 +53,7 @@ const isMenuItemVisible = (items: NavLink[]) =>
     items.filter((item) => !isRouteHidden(item.href));
 
 const visibleFormularItems = isMenuItemVisible(formularItems);
-const visibleSonderleiterItems = isMenuItemVisible(sonderleiterItems);
+const visibleVeranstaltungOrgaItems = isMenuItemVisible(veranstaltungOrgaItems);
 const visibleInterneFormularItems = isMenuItemVisible(interneFormularItems);
 const visibleMemberItems = isMenuItemVisible(memberItems);
 const visibleStammItems = isMenuItemVisible(stammItems);
@@ -93,16 +93,16 @@ export default function Navigation() {
     const pathname = usePathname();
     const { user, isAuthenticated, isInitialized } = useAuth();
     const showMemberItems = isInitialized && isAuthenticated;
-    const canUseSonderleiter = showMemberItems && isSonderleiter(user);
+    const canUseVeranstaltungOrga = showMemberItems && isVeranstaltungOrga(user);
 
     // Sichtbarkeit je Abschnitt – berücksichtigt Testbetrieb (ausgeblendete
     // Menüpunkte) UND den Mitgliederstatus. Ohne Testbetrieb entspricht das
     // exakt dem bisherigen Verhalten.
     const showFormulare = visibleFormularItems.length > 0;
     const showInterneItems = visibleInterneFormularItems.length > 0;
-    const showSonderleiterItems =
-        canUseSonderleiter && visibleSonderleiterItems.length > 0;
-    const showIntern = showMemberItems && (showInterneItems || showSonderleiterItems);
+    const showVeranstaltungOrgaItems =
+        canUseVeranstaltungOrga && visibleVeranstaltungOrgaItems.length > 0;
+    const showIntern = showMemberItems && (showInterneItems || showVeranstaltungOrgaItems);
     const showMemberLinks = showMemberItems && visibleMemberItems.length > 0;
     const showStamm = showMemberItems && visibleStammItems.length > 0;
     const [mobile, setMobile] = useState({ open: false, path: pathname });
@@ -207,7 +207,7 @@ export default function Navigation() {
                                 onClick={() => toggleMenu("intern")}
                                 className={desktopTriggerClass(
                                     isAnyActive([
-                                        ...visibleSonderleiterItems,
+                                        ...visibleVeranstaltungOrgaItems,
                                         ...visibleInterneFormularItems,
                                     ]),
                                 )}
@@ -222,12 +222,12 @@ export default function Navigation() {
                                     role="menu"
                                     className="absolute left-0 top-full z-30 mt-1 min-w-64 rounded-md bg-white py-1 shadow-lg dark:bg-gray-800"
                                 >
-                                    {showSonderleiterItems ? (
-                                        <div role="group" aria-label="Sonderleiter">
+                                    {showVeranstaltungOrgaItems ? (
+                                        <div role="group" aria-label="Veranstaltungen">
                                             <p className="px-4 pb-1 pt-2 text-sm font-medium text-gray-900 dark:text-white">
-                                                Sonderleiter
+                                                Veranstaltungen
                                             </p>
-                                            {visibleSonderleiterItems.map((item) => (
+                                            {visibleVeranstaltungOrgaItems.map((item) => (
                                                 <Link
                                                     key={item.href}
                                                     href={item.href}
@@ -381,12 +381,12 @@ export default function Navigation() {
                         {showIntern && (
                             <p className={sectionLabelClass}>Interne Formulare</p>
                         )}
-                        {showMemberItems && (showSonderleiterItems ? (
+                        {showMemberItems && (showVeranstaltungOrgaItems ? (
                             <>
                                 <p className="px-3 pt-2 text-sm font-medium text-gray-900 dark:text-white">
                                     Sonderleiter
                                 </p>
-                                {visibleSonderleiterItems.map((item) => (
+                                {visibleVeranstaltungOrgaItems.map((item) => (
                                     <Link
                                         key={item.href}
                                         href={item.href}

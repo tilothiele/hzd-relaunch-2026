@@ -23,8 +23,8 @@
 export const PRODUCTION_HIDDEN_ROUTES: string[] = [
 	// Standard-Auswahl für den Testbetrieb (nach Belieben anpassen):
 	'/og-mitgliedsantrag',
-	'/ausschreibung-hzd-koerung',
-	'/ausschreibungen-hzd-ausstellung',
+	//'/ausschreibung-hzd-koerung',
+	//'/ausschreibungen-hzd-ausstellung',
 	//'/hd-beurteilung',
 	"/koerungen",
     "Zucht",
