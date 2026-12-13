@@ -52,6 +52,9 @@
     },
     "SendConfirmationMail": {
       "type": "boolean"
+    },
+    "loeschempfehlung": {
+      "type": "date"
     }
   }
 }

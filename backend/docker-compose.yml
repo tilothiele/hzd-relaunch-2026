@@ -38,6 +38,7 @@ services:
       - SEARCH_INDEX_TOKEN=${SEARCH_INDEX_TOKEN}
       - SEARCH_WEBHOOK_SECRET=${SEARCH_WEBHOOK_SECRET}
       - SEARCH_REINDEX_CRON=${SEARCH_REINDEX_CRON:-0 3 * * *}
+      - TIK_REPORT_CRON=${TIK_REPORT_CRON:-}
     volumes:
       # Persistiere Uploads
       - ./public/uploads:/app/public/uploads

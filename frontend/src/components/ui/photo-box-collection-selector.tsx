@@ -159,7 +159,7 @@ export function PhotoBoxCollectionSelector({
 
                                 <div className="space-y-4">
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-gray-400 block ml-1">Bezeichnung / Titel</label>
+                                        <label className="text-[10px] font-black text-gray-400 block ml-1">Bezeichnung / Titel (Pflichtfeld)</label>
                                         <input
                                             autoFocus
                                             required

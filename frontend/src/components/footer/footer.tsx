@@ -3,16 +3,40 @@
 import Link from 'next/link'
 import type { GlobalLayout } from '@/types'
 import Image from 'next/image'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
 import type { ThemeDefinition } from '@/themes'
 import { resolveMediaUrl } from '../header/logo-utils'
 import { pagePath } from '@/lib/page-path'
 import { SocialLinks } from '../header/social-links'
 import { PhoneLink } from '@/components/common/phone-link'
+import { useCookieConsent } from '@/hooks/use-cookie-consent'
 
 interface FooterProps {
 	globalLayout?: GlobalLayout | null
 	strapiBaseUrl?: string | null
 	theme: ThemeDefinition
+}
+
+function PrivacyConsentStatus () {
+	const { isAccepted } = useCookieConsent()
+	const label = isAccepted
+		? 'Datenschutz: akzeptiert'
+		: 'Datenschutz: nicht akzeptiert'
+
+	return (
+		<span
+			className='inline-flex shrink-0 items-center'
+			role='img'
+			aria-label={label}
+			title={label}
+		>
+			<FontAwesomeIcon
+				icon={isAccepted ? faCheck : faXmark}
+				className={isAccepted ? 'text-green-700' : 'text-red-700'}
+			/>
+		</span>
+	)
 }
 
 function formatFooterVersion (version: string): string {
@@ -144,9 +168,12 @@ export function Footer({ globalLayout, strapiBaseUrl, theme }: FooterProps) {
 											Datenschutz
 										</Link></div>
 									) : null}
-									<div><Link href='/cookie-einstellungen' className='text-sm transition-colors hover:text-yellow-400 underline'>
-										Datenschutz-Einstellungen
-									</Link></div>
+									<div className='flex items-center gap-2'>
+										<Link href='/cookie-einstellungen' className='text-sm transition-colors hover:text-yellow-400 underline'>
+											Datenschutz-Einstellungen
+										</Link>
+										<PrivacyConsentStatus />
+									</div>
 								</div>
 							</div>
 						</div>

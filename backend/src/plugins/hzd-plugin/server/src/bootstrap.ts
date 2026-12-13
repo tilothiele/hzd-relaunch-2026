@@ -103,6 +103,43 @@ const bootstrap = async ({ strapi }: { strapi: Core.Strapi }) => {
 		} else {
 			strapi.log.warn('[HZD Plugin] Geolocation sync service not found, cronjob not scheduled')
 		}
+
+		const tikReportCron = process.env.TIK_REPORT_CRON?.trim()
+		if (tikReportCron) {
+			try {
+				cron.schedule(
+					tikReportCron,
+					async () => {
+						try {
+							await strapi
+								.plugin('hzd-plugin')
+								.service('tik-report')
+								.createAndSend()
+						} catch (error) {
+							strapi.log.error(
+								'[HZD Plugin] TIK-Report Cron fehlgeschlagen',
+								error,
+							)
+						}
+					},
+					{ timezone: 'Europe/Berlin' },
+				)
+				strapi.log.info(
+					`[HZD Plugin] TIK-Report geplant: ${tikReportCron} (Europe/Berlin)`,
+				)
+			} catch (error) {
+				const message = error instanceof Error
+					? error.message
+					: String(error)
+				strapi.log.warn(
+					`[HZD Plugin] TIK_REPORT_CRON ist ungültig: ${tikReportCron} (${message})`,
+				)
+			}
+		} else {
+			strapi.log.info(
+				'[HZD Plugin] TIK-Report nicht geplant, TIK_REPORT_CRON fehlt',
+			)
+		}
 	} catch (error) {
 		console.error('[HZD Plugin] Error in bootstrap:', error)
 	}

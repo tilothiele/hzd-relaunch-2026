@@ -1189,6 +1189,7 @@ export interface ApiFormForm extends Struct.CollectionTypeSchema {
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::form.form'> &
       Schema.Attribute.Private;
+    loeschempfehlung: Schema.Attribute.Date;
     Name: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     SendConfirmationMail: Schema.Attribute.Boolean;

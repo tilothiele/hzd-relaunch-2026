@@ -9,108 +9,96 @@ import { LitterReminderPanel } from './LitterReminderPanel';
 import { SearchIndexPanel } from './SearchIndexPanel';
 import { TxtExportPanel } from './TxtExportPanel';
 
-function escapeHtml(value: string) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
-}
-
-function renderReportDocument(
-  reportWindow: Window,
-  title: string,
-  body: string,
-) {
-  reportWindow.document.open();
-  reportWindow.document.write(`<!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="utf-8" />
-<title>${escapeHtml(title)}</title>
-<style>
-  body {
-    margin: 24px;
-    color: #212134;
-    background: #ffffff;
-    font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+function readHeader(
+  headers: unknown,
+  name: string,
+): string {
+  if (!headers || typeof headers !== 'object') {
+    return '';
   }
-  pre {
-    margin: 0;
-    white-space: pre-wrap;
-    word-break: break-word;
+  const record = headers as {
+    get?: (key: string) => string | null;
+  } & Record<string, string>;
+  if (typeof record.get === 'function') {
+    return record.get(name) ?? record.get(name.toLowerCase()) ?? '';
   }
-</style>
-</head>
-<body><pre>${escapeHtml(body)}</pre></body>
-</html>`);
-  reportWindow.document.close();
+  return record[name] ?? record[name.toLowerCase()] ?? '';
 }
 
 const HomePage = () => {
   const { formatMessage } = useIntl();
   const { get } = useFetchClient();
   const { toggleNotification } = useNotification();
-  const [generatingReport, setGeneratingReport] = useState<string | null>(null);
+  const [generatingReport, setGeneratingReport] = useState(false);
 
-  const handleGenerateReport = async ({
-    endpoint,
-    errorMessageId,
-    title,
-  }: {
-    endpoint: string;
-    errorMessageId: string;
-    title: string;
-  }) => {
-    const reportWindow = window.open('', '_blank');
-
-    if (!reportWindow) {
-      toggleNotification({
-        type: 'warning',
-        message: formatMessage({
-          id: getTranslation('reports.popupBlocked'),
-          defaultMessage:
-            'Das Report-Fenster wurde vom Browser blockiert.',
-        }),
-      });
-      return;
-    }
-
-    renderReportDocument(
-      reportWindow,
-      title,
-      formatMessage({
-        id: getTranslation('reports.loading'),
-        defaultMessage: 'Report wird generiert …',
-      }),
-    );
-
+  const handleDownloadTikReport = async () => {
     try {
-      setGeneratingReport(endpoint);
-      const response = await get(endpoint, {
-        responseType: 'text',
-      } as any);
-      const reportData =
-        typeof response.data === 'string'
-          ? response.data
-          : JSON.stringify(response.data, null, 2);
+      setGeneratingReport(true);
+      const response = await get('/hzd-plugin/reports/tik', {
+        responseType: 'blob',
+      } as { responseType: 'blob' });
+      const payload = response.data;
+      const blob = payload instanceof Blob
+        ? payload
+        : new Blob([payload], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'tik-report.html';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 
-      if (!reportWindow.closed) {
-        renderReportDocument(reportWindow, title, reportData);
-        reportWindow.focus();
+      const emailStatus = readHeader(response.headers, 'x-tik-report-email');
+      const recipient = readHeader(
+        response.headers,
+        'x-tik-report-recipient',
+      );
+      if (emailStatus === 'sent') {
+        toggleNotification({
+          type: 'success',
+          message: formatMessage(
+            {
+              id: getTranslation('reports.tik.emailSent'),
+              defaultMessage: 'TIK-Report an {email} gesendet.',
+            },
+            { email: recipient || 'ReportEmail' },
+          ),
+        });
+        return;
       }
-    } catch (error) {
-      if (!reportWindow.closed) {
-        reportWindow.close();
+      if (emailStatus === 'missing') {
+        toggleNotification({
+          type: 'warning',
+          message: formatMessage({
+            id: getTranslation('reports.tik.emailMissing'),
+            defaultMessage:
+              'TIK-Report heruntergeladen. In den HZD Settings ist keine ReportEmail hinterlegt.',
+          }),
+        });
+        return;
       }
+      if (emailStatus === 'failed') {
+        toggleNotification({
+          type: 'warning',
+          message: formatMessage({
+            id: getTranslation('reports.tik.emailFailed'),
+            defaultMessage:
+              'TIK-Report heruntergeladen. Die E-Mail konnte nicht gesendet werden.',
+          }),
+        });
+      }
+    } catch {
       toggleNotification({
         type: 'danger',
         message: formatMessage({
-          id: getTranslation(errorMessageId),
-          defaultMessage: 'Der Report konnte nicht generiert werden.',
+          id: getTranslation('reports.tik.error'),
+          defaultMessage: 'Der TIK-Report konnte nicht erstellt werden.',
         }),
       });
     } finally {
-      setGeneratingReport(null);
+      setGeneratingReport(false);
     }
   };
 
@@ -148,16 +136,16 @@ const HomePage = () => {
               <Box>
                 <Typography tag="h2" variant="beta">
                   {formatMessage({
-                    id: getTranslation('reports.users.title'),
-                    defaultMessage: 'Benutzer-Report',
+                    id: getTranslation('reports.tik.title'),
+                    defaultMessage: 'TIK-Report',
                   })}
                 </Typography>
                 <Box paddingTop={2}>
                   <Typography textColor="neutral600">
                     {formatMessage({
-                      id: getTranslation('reports.users.description'),
+                      id: getTranslation('reports.tik.description'),
                       defaultMessage:
-                        'Prueft Owner-Members von Zuechtern auf fehlendes publishMyData.',
+                        'Prüft Owner-Members auf fehlendes publishMyData, aktive Breeder auf fehlende Owner-Members und Formulare mit Eingängen auf fehlende oder abgelaufene Löschempfehlung. Die HTML-Datei wird heruntergeladen und an HZD Settings.ReportEmail gesendet.',
                     })}
                   </Typography>
                 </Box>
@@ -165,70 +153,12 @@ const HomePage = () => {
 
               <Button
                 type="button"
-                loading={generatingReport === '/hzd-plugin/reports/users'}
-                onClick={() =>
-                  handleGenerateReport({
-                    endpoint: '/hzd-plugin/reports/users',
-                    errorMessageId: 'reports.users.error',
-                    title: formatMessage({
-                      id: getTranslation('reports.users.title'),
-                      defaultMessage: 'Benutzer-Report',
-                    }),
-                  })
-                }
+                loading={generatingReport}
+                onClick={handleDownloadTikReport}
               >
                 {formatMessage({
-                  id: getTranslation('reports.users.button'),
-                  defaultMessage: 'Generiere Report',
-                })}
-              </Button>
-            </Flex>
-          </Box>
-
-          <Box
-            background="neutral0"
-            borderColor="neutral150"
-            hasRadius
-            padding={6}
-            shadow="tableShadow"
-            width="100%"
-          >
-            <Flex direction="column" alignItems="flex-start" gap={4}>
-              <Box>
-                <Typography tag="h2" variant="beta">
-                  {formatMessage({
-                    id: getTranslation('reports.breeders.title'),
-                    defaultMessage: 'Breeder-Report',
-                  })}
-                </Typography>
-                <Box paddingTop={2}>
-                  <Typography textColor="neutral600">
-                    {formatMessage({
-                      id: getTranslation('reports.breeders.description'),
-                      defaultMessage:
-                        'Prueft aktive, nicht deaktivierte Breeder auf fehlende Owner-Members.',
-                    })}
-                  </Typography>
-                </Box>
-              </Box>
-
-              <Button
-                type="button"
-                loading={generatingReport === '/hzd-plugin/reports/breeders'}
-                onClick={() =>
-                  handleGenerateReport({
-                    endpoint: '/hzd-plugin/reports/breeders',
-                    errorMessageId: 'reports.breeders.error',
-                    title: formatMessage({
-                      id: getTranslation('reports.breeders.title'),
-                      defaultMessage: 'Breeder-Report',
-                    }),
-                  })
-                }
-              >
-                {formatMessage({
-                  id: getTranslation('reports.breeders.button'),
-                  defaultMessage: 'Generiere Breeder-Report',
+                  id: getTranslation('reports.tik.button'),
+                  defaultMessage: 'TIK-Report herunterladen',
                 })}
               </Button>
             </Flex>

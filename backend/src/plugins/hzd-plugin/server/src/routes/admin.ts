@@ -9,16 +9,8 @@ export default [
   },
   {
     method: "GET",
-    path: "/reports/users",
-    handler: "controller.userReport",
-    config: {
-      policies: [],
-    },
-  },
-  {
-    method: "GET",
-    path: "/reports/breeders",
-    handler: "controller.breederReport",
+    path: "/reports/tik",
+    handler: "controller.tikReport",
     config: {
       policies: [],
     },

@@ -157,12 +157,22 @@ function parseBoolean(value: unknown): boolean | null {
 }
 
 function parseDate(value: unknown): string | null {
+	if (value instanceof Date && !Number.isNaN(value.getTime())) {
+		const year = value.getFullYear()
+		const month = String(value.getMonth() + 1).padStart(2, '0')
+		const day = String(value.getDate()).padStart(2, '0')
+		return `${year}-${month}-${day}`
+	}
 	const cleaned = cell(value)
 	if (!cleaned) {
 		return null
 	}
 	if (/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) {
 		return cleaned
+	}
+	const isoPrefix = /^(\d{4}-\d{2}-\d{2})T/.exec(cleaned)
+	if (isoPrefix) {
+		return isoPrefix[1]
 	}
 	const match = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(cleaned)
 	if (!match) {
@@ -820,6 +830,9 @@ export async function updateUser(
 			importerConfig.user,
 			isUserFieldEmpty,
 		)
+	}
+	if (isDateInPast(member.DateOfLeaving)) {
+		data.blocked = true
 	}
 	if (!existing && !dryRun) {
 		data.password = await hashPassword(strapi, `Import-${cId}-ChangeMe!`)

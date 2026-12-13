@@ -970,6 +970,7 @@ export interface Form {
 	SuccessUrl?: string | null
 	SuccessEMail?: string | null
 	SendConfirmationMail?: boolean | null
+	loeschempfehlung?: string | null
 	FormFields?: FormField[] | null
 	createdAt?: string | null
 	updatedAt?: string | null

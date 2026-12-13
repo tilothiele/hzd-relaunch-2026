@@ -14,7 +14,7 @@
       "name": "Apache 2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "x-generation-date": "2026-12-12T22:24:07.869Z"
+    "x-generation-date": "2026-12-13T12:53:23.882Z"
   },
   "x-strapi-config": {
     "plugins": [
@@ -23732,6 +23732,10 @@
               },
               "SendConfirmationMail": {
                 "type": "boolean"
+              },
+              "loeschempfehlung": {
+                "type": "string",
+                "format": "date"
               }
             }
           }
@@ -23884,6 +23888,10 @@
           },
           "SendConfirmationMail": {
             "type": "boolean"
+          },
+          "loeschempfehlung": {
+            "type": "string",
+            "format": "date"
           },
           "createdAt": {
             "type": "string",

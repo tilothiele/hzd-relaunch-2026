@@ -1,9 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Box, Typography, Paper, TextField, Button, FormControl, InputLabel, Select, MenuItem, Pagination, CircularProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton } from '@mui/material'
+import { Box, Typography, Paper, TextField, Button, FormControl, InputLabel, Select, MenuItem, Pagination, CircularProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
 import Link from 'next/link'
 import VisibilityIcon from '@mui/icons-material/Visibility'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
+import DeleteIcon from '@mui/icons-material/Delete'
 import { buildStrapiQuery } from '@/lib/strapi/filters'
 import { countFormInstances, fetchEntityList } from '@/lib/strapi/api'
 import type { Form, FormSearchResult, FormInstanceSearchResult, AuthUser } from '@/types'
@@ -24,6 +26,23 @@ interface FormWithCount extends Form {
 	latestInstanceCreatedAt?: string | null
 }
 
+type DeleteMode = 'instances' | 'all'
+
+function isLoeschempfehlungInPast(value: string | null | undefined): boolean {
+	if (!value) {
+		return false
+	}
+	const match = /^(\d{4}-\d{2}-\d{2})/.exec(value.trim())
+	if (!match) {
+		return false
+	}
+	const today = new Date()
+	const month = String(today.getMonth() + 1).padStart(2, '0')
+	const day = String(today.getDate()).padStart(2, '0')
+	const current = `${today.getFullYear()}-${month}-${day}`
+	return match[1] < current
+}
+
 export function FormsInstanceSearch({ strapiBaseUrl, user, isAuthenticated }: FormsInstanceSearchProps) {
 	const { theme } = useTheme()
 	const [formNameFilter, setFormNameFilter] = useState('')
@@ -36,6 +55,12 @@ export function FormsInstanceSearch({ strapiBaseUrl, user, isAuthenticated }: Fo
 	const [error, setError] = useState<Error | null>(null)
 	const [totalCount, setTotalCount] = useState(0)
 	const [pageCount, setPageCount] = useState(0)
+	const [pendingDelete, setPendingDelete] = useState<{
+		form: FormWithCount
+		mode: DeleteMode
+	} | null>(null)
+	const [isDeleting, setIsDeleting] = useState(false)
+	const [deleteError, setDeleteError] = useState<string | null>(null)
 
 	const formatDate = useCallback((dateString: string | null | undefined) => {
 		if (!dateString) {
@@ -202,6 +227,51 @@ export function FormsInstanceSearch({ strapiBaseUrl, user, isAuthenticated }: Fo
 		setPage(1)
 	}, [])
 
+	const handleOpenDelete = useCallback((form: FormWithCount, mode: DeleteMode) => {
+		setDeleteError(null)
+		setPendingDelete({ form, mode })
+	}, [])
+
+	const handleCloseDelete = useCallback(() => {
+		if (isDeleting) {
+			return
+		}
+		setPendingDelete(null)
+		setDeleteError(null)
+	}, [isDeleting])
+
+	const handleConfirmDelete = useCallback(async () => {
+		if (!pendingDelete) {
+			return
+		}
+		setIsDeleting(true)
+		setDeleteError(null)
+		try {
+			const response = await fetch(
+				`/api/forms/${pendingDelete.form.documentId}/delete`,
+				{
+					method: 'POST',
+					credentials: 'include',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ mode: pendingDelete.mode }),
+				},
+			)
+			const payload = await response.json().catch(() => null) as {
+				message?: string
+			} | null
+			if (!response.ok) {
+				setDeleteError(payload?.message ?? 'Löschen fehlgeschlagen.')
+				return
+			}
+			setPendingDelete(null)
+			await searchForms()
+		} catch (err) {
+			setDeleteError(err instanceof Error ? err.message : 'Löschen fehlgeschlagen.')
+		} finally {
+			setIsDeleting(false)
+		}
+	}, [pendingDelete, searchForms])
+
 	if (!isAuthenticated) {
 		return null
 	}
@@ -292,6 +362,10 @@ export function FormsInstanceSearch({ strapiBaseUrl, user, isAuthenticated }: Fo
 							<TableBody>
 								{(isLoadingCounts ? forms : formsWithCount).map((form) => {
 									const formWithCount = form as FormWithCount
+									const canDelete = isLoeschempfehlungInPast(form.loeschempfehlung)
+									const deleteHint = canDelete
+										? ''
+										: 'Löschen ist erst möglich, wenn die Löschempfehlung in der Vergangenheit liegt.'
 									return (
 										<TableRow key={form.documentId} hover>
 											<TableCell>
@@ -333,6 +407,32 @@ export function FormsInstanceSearch({ strapiBaseUrl, user, isAuthenticated }: Fo
 														<VisibilityIcon fontSize='small' />
 													</IconButton>
 												</Link>
+												<Tooltip title={canDelete ? 'Einträge löschen' : deleteHint}>
+													<span>
+														<IconButton
+															size='small'
+															aria-label='Einträge löschen'
+															disabled={!canDelete || isDeleting}
+															onClick={() => handleOpenDelete(formWithCount, 'instances')}
+															sx={{ color: canDelete ? '#b91c1c' : undefined }}
+														>
+															<DeleteOutlineIcon sx={{ fontSize: 18 }} />
+														</IconButton>
+													</span>
+												</Tooltip>
+												<Tooltip title={canDelete ? 'Alles löschen' : deleteHint}>
+													<span>
+														<IconButton
+															size='small'
+															aria-label='Alles löschen'
+															disabled={!canDelete || isDeleting}
+															onClick={() => handleOpenDelete(formWithCount, 'all')}
+															sx={{ color: canDelete ? '#b91c1c' : undefined }}
+														>
+															<DeleteIcon sx={{ fontSize: 28 }} />
+														</IconButton>
+													</span>
+												</Tooltip>
 											</TableCell>
 										</TableRow>
 									)
@@ -365,6 +465,46 @@ export function FormsInstanceSearch({ strapiBaseUrl, user, isAuthenticated }: Fo
 					</Box>
 				) : null}
 			</Box>
+			<Dialog
+				open={Boolean(pendingDelete)}
+				onClose={handleCloseDelete}
+				aria-labelledby='delete-form-instances-title'
+			>
+				<DialogTitle id='delete-form-instances-title'>
+					{pendingDelete?.mode === 'all' ? 'Alles löschen' : 'Einträge löschen'}
+				</DialogTitle>
+				<DialogContent>
+					<Typography>
+						Wollen Sie wirklich löschen?
+					</Typography>
+					{pendingDelete ? (
+						<Typography variant='body2' sx={{ mt: 1 }} className='text-gray-600'>
+							{pendingDelete.form.Name || 'Unbenanntes Formular'}
+							{pendingDelete.mode === 'all'
+								? ' einschließlich des Formulars'
+								: ''}
+						</Typography>
+					) : null}
+					{deleteError ? (
+						<Typography variant='body2' sx={{ mt: 2 }} color='error'>
+							{deleteError}
+						</Typography>
+					) : null}
+				</DialogContent>
+				<DialogActions>
+					<Button onClick={handleCloseDelete} disabled={isDeleting}>
+						Nein
+					</Button>
+					<Button
+						onClick={() => void handleConfirmDelete()}
+						disabled={isDeleting}
+						color='error'
+						variant='contained'
+					>
+						{isDeleting ? 'Lösche…' : 'Ja'}
+					</Button>
+				</DialogActions>
+			</Dialog>
 		</SectionContainer>
 	)
 }
