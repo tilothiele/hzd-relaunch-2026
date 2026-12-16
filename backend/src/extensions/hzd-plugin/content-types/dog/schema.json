@@ -188,6 +188,9 @@
     "Slug": {
       "type": "string",
       "unique": true
+    },
+    "TikNotizen": {
+      "type": "text"
     }
   }
 }

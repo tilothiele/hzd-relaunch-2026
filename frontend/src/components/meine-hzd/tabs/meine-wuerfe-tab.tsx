@@ -149,10 +149,6 @@ export function MeineWuerfeTab({
                         sex: { eq: 'M' },
                         fullKennelName: { containsi: fatherSearchInput },
                         dateOfBirth: { gte: minDateOfBirth },
-                        or: [
-                            { Disabled: { eq: false } },
-                            { Disabled: { null: true } },
-                        ],
                     },
                     pagination: { pageSize: 20 },
                 }, {})

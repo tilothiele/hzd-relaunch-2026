@@ -2543,6 +2543,7 @@ export interface PluginHzdPluginDog extends Struct.CollectionTypeSchema {
     Slug: Schema.Attribute.String & Schema.Attribute.Unique;
     SOD1: Schema.Attribute.Enumeration<['N_N', 'N_DM', 'DM_DM']>;
     stuntLicenseSince: Schema.Attribute.Date;
+    TikNotizen: Schema.Attribute.Text;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
